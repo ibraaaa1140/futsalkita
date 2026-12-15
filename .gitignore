@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Production build outputs
+dist/
+.vite/
+*.tsbuildinfo
+
+# Environment & local files
+.env
+.env.*
+*.local
+
+# Android / Gradle generated build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Futsal pitch outer lines -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A7F3D0"
+        android:strokeWidth="2.8"
+        android:pathData="M26,32 L82,32 A4,4 0 0,1 86,36 L86,72 A4,4 0 0,1 82,76 L26,76 A4,4 0 0,1 22,72 L22,36 A4,4 0 0,1 26,32 Z" />
+    <!-- Halfway line -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A7F3D0"
+        android:strokeWidth="2.4"
+        android:pathData="M54,32 L54,76" />
+    <!-- Left & Right penalty arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A7F3D0"
+        android:strokeWidth="2.4"
+        android:pathData="M22,44 L31,44 L31,64 L22,64" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A7F3D0"
+        android:strokeWidth="2.4"
+        android:pathData="M86,44 L77,44 L77,64 L86,64" />
+    <!-- Center circle soccer ball emblem -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,39 A15,15 0 1,0 54,69 A15,15 0 1,0 54,39 Z" />
+    <!-- Center pentagon -->
+    <path
+        android:fillColor="#065F46"
+        android:pathData="M54,47.5 L60.2,52 L57.8,59.2 L50.2,59.2 L47.8,52 Z" />
+    <!-- Ball stitch lines -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#065F46"
+        android:strokeWidth="1.8"
+        android:pathData="M54,47.5 L54,39 M60.2,52 L67.5,48.5 M57.8,59.2 L62.8,65.5 M50.2,59.2 L45.2,65.5 M47.8,52 L40.5,48.5" />
+</vector>
