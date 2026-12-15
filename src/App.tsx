@@ -32,6 +32,7 @@ import { TimerScreen } from './screens/TimerScreen';
 import { FinanceScreen } from './screens/FinanceScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileAccountScreen } from './screens/ProfileAccountScreen';
+import { SupportDeveloperButton } from './components/common/SupportDeveloperButton';
 
 interface NavItem {
   key: TabKey;
@@ -114,6 +115,7 @@ function AppShell() {
     return (
       <>
         <LoginScreen />
+        <SupportDeveloperButton hasBottomDock={false} />
         {toast && (
           <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
             <div
@@ -321,6 +323,9 @@ function AppShell() {
           </div>
         </div>
       )}
+
+      {/* Floating Traktir Developer Button */}
+      <SupportDeveloperButton hasBottomDock={true} />
 
       {/* Modern Floating Glass Bottom Dock (Mobile) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-safe lg:hidden">
