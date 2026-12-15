@@ -3,10 +3,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  html,
+  html {
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
   body {
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     letter-spacing: -0.01em;

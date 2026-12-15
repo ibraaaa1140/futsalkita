@@ -141,7 +141,7 @@ export function LoginScreen() {
 
   return (
     <div
-      className={`relative min-h-dvh w-full overflow-x-hidden transition-colors duration-300 ${
+      className={`relative min-h-dvh w-full overflow-x-clip transition-colors duration-300 ${
         isDark ? 'bg-slate-950 text-white' : 'bg-emerald-950 text-slate-900'
       }`}
     >
