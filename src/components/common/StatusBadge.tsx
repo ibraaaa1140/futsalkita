@@ -1,25 +1,26 @@
 import type { BookingStatus } from '../../types';
 
-const STATUS_STYLE: Record<BookingStatus, { label: string; cls: string }> = {
+const STATUS_STYLE: Record<BookingStatus, { label: string; cls: string; dotCls?: string }> = {
   dp: {
     label: 'Booking (DP)',
-    cls: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30',
+    cls: 'bg-[#FDEADF] text-[#9A3109] border-[#F6C8AE] dark:bg-[#C2410C]/20 dark:text-[#FDBA74] dark:border-[#C2410C]/40',
   },
   lunas: {
     label: 'Lunas',
-    cls: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30',
+    cls: 'bg-[#E6F0EA] text-[#14532D] border-[#C1DBC9] dark:bg-[#1F7A44]/25 dark:text-[#6EE7B7] dark:border-[#1F7A44]/45',
   },
   playing: {
     label: 'Sedang Main',
-    cls: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500/30',
+    cls: 'bg-[#14532D] text-white border-[#14532D] dark:bg-[#4ADE80] dark:text-[#0F1512] dark:border-[#4ADE80]',
+    dotCls: 'bg-[#FDBA74] dark:bg-[#0F1512]',
   },
   completed: {
     label: 'Selesai',
-    cls: 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600',
+    cls: 'bg-[#EDE7DC] text-[#4E5650] border-[#DED7CA] dark:bg-[#232C27] dark:text-[#B2BCB5] dark:border-[#2D3832]',
   },
   cancelled: {
     label: 'Batal',
-    cls: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30',
+    cls: 'bg-[#FCE8E6] text-[#9F1239] border-[#F4C2BE] dark:bg-[#9F1239]/25 dark:text-[#FDA4AF] dark:border-[#9F1239]/40',
   },
 };
 
@@ -27,10 +28,10 @@ export function StatusBadge({ status }: { status: BookingStatus }) {
   const item = STATUS_STYLE[status] || STATUS_STYLE.dp;
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${item.cls}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold tracking-tight ${item.cls}`}
     >
-      {status === 'playing' && (
-        <span className="mr-1.5 h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" />
+      {item.dotCls && (
+        <span className={`mr-1.5 h-1.5 w-1.5 rounded-full ${item.dotCls}`} aria-hidden="true" />
       )}
       {item.label}
     </span>

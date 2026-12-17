@@ -1,13 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight,
   CalendarPlus,
   Clock,
   MapPin,
   MessageCircle,
   Moon,
   QrCode,
-  Sparkles,
   Sun,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -15,7 +13,9 @@ import type { Booking } from '../types';
 import {
   formatRupiah,
   formatTanggalLengkap,
+  getTimeGreeting,
   getTodayDateStr,
+  getVenueLiveStatus,
   normalizeWhatsAppPhone,
 } from '../utils/formatters';
 import { getAvailableHourlySlots } from '../utils/pricing';
@@ -38,6 +38,11 @@ export function CustomerHomeScreen() {
   } = useApp();
 
   const today = getTodayDateStr();
+  const greeting = useMemo(() => getTimeGreeting(), []);
+  const liveStatus = useMemo(
+    () => getVenueLiveStatus(venue.openHour, venue.closeHour),
+    [venue.openHour, venue.closeHour]
+  );
   const activeCourts = useMemo(() => courts.filter((c) => c.active), [courts]);
 
   const [bookingModal, setBookingModal] = useState<{ open: boolean; courtId?: string }>({ open: false });
@@ -73,136 +78,138 @@ export function CustomerHomeScreen() {
   );
 
   return (
-    <div className="animate-fade-up space-y-5 pb-6 lg:pb-8">
-      {/* Cinematic Futsal Arena Hero khusus Pelanggan */}
-      <div className="relative overflow-hidden rounded-b-[2rem] bg-slate-950 px-5 pt-safe pb-6 text-white shadow-xl lg:rounded-[28px]">
+    <div className="club-reveal space-y-6 pb-6 lg:pb-8">
+      {/* Editorial Customer Welcome Banner */}
+      <header className="relative overflow-hidden border-b border-[#DED7CA] bg-[#141A17] px-4 pt-safe pb-6 text-white dark:border-[#2D3832] lg:rounded-2xl lg:border lg:px-6 lg:py-7">
         <img
           src={getHeroImage(venue)}
-          alt={venue.name}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          alt={`Lapangan ${venue.name}`}
+          width={1280}
+          height={480}
+          fetchPriority="high"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/50 to-slate-950/92" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-emerald-950/70 via-transparent to-teal-900/30" />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B100D]/95 via-[#0B100D]/68 to-[#0B100D]/40"
+          aria-hidden="true"
+        />
 
         <div className="relative flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <img
               src={getVenueLogo(venue.logoDataUrl)}
               alt={`Logo ${venue.name}`}
-              className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-lg ring-2 ring-emerald-400/50"
+              width={48}
+              height={48}
+              className="h-12 w-12 shrink-0 rounded-xl border border-white/25 object-cover"
             />
             <div className="min-w-0">
-              <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
-                <Sparkles className="h-3 w-3 text-emerald-300" />
-                Portal Pelanggan
-              </span>
-              <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              <p className="text-xs font-bold text-[#FDBA74]">
+                {greeting}, {currentUser?.name}
+              </p>
+              <h1 className="font-display mt-0.5 text-2xl font-extrabold leading-tight text-white sm:text-3xl">
                 {venue.name}
               </h1>
-              <p className="mt-0.5 truncate text-xs text-slate-200/90 sm:text-sm">{venue.tagline}</p>
+              <p className="mt-0.5 truncate text-xs text-[#D3DDD6]">{venue.tagline}</p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Ganti tema"
-            className="glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white active:scale-95"
+            aria-label={venue.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-[#19201C]/85 text-white transition hover:bg-[#232C27]"
           >
             {venue.theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-amber-300" />
+              <Sun className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
             ) : (
-              <Moon className="h-4 w-4" />
+              <Moon className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
 
-        <div className="relative mt-3.5 flex flex-wrap gap-2 text-[11px] text-slate-200">
-          <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1">
-            <MapPin className="h-3 w-3 text-emerald-300" />
-            {venue.address}
-          </span>
-          <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1">
-            <Clock className="h-3 w-3 text-emerald-300" />
-            {String(venue.openHour).padStart(2, '0')}:00 – {String(venue.closeHour).padStart(2, '0')}:00 WIB
-          </span>
-        </div>
-
-        {/* Welcome Glass CTA Box */}
-        <div className="relative mt-5 flex flex-col gap-3 rounded-2xl border border-white/15 bg-slate-950/55 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[11px] font-medium text-emerald-300">Halo, siap main hari ini?</p>
-            <p className="text-base font-extrabold text-white">{currentUser?.name}</p>
-            <p className="mt-0.5 text-[11px] text-slate-300">
-              Pilih jam kosong &amp; bayar praktis pakai QRIS dinamis sesuai nominal.
-            </p>
+        <div className="relative mt-5 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#E7ECE8]">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-[#FDBA74]" aria-hidden="true" />
+              {venue.address}
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono-num">
+              <Clock className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
+              {liveStatus.label} ({String(venue.openHour).padStart(2, '0')}:00 -{' '}
+              {String(venue.closeHour).padStart(2, '0')}:00)
+            </span>
           </div>
+
           <button
             type="button"
             onClick={() => setBookingModal({ open: true })}
-            className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-5 py-3 text-xs font-black text-slate-950 shadow-[0_8px_24px_rgba(16,185,129,0.4)] transition hover:brightness-110 active:scale-95"
+            className="club-btn-accent flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-xs font-extrabold"
           >
-            <CalendarPlus className="h-4 w-4" />
-            Pesan Lapangan
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+            Pesan Lapangan Sekarang
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="space-y-5 px-4 lg:px-0">
+      <div className="space-y-6 px-4 lg:px-0">
         {/* Jadwal Main Berikutnya */}
         {nextUpcoming && (
           <section>
-            <div className="mb-2.5 flex items-center justify-between">
-              <h2 className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Jadwal Main Saya Berikutnya
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-display text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Jadwal main Anda berikutnya
               </h2>
               <button
                 type="button"
                 onClick={() => setActiveTab('pesanan')}
-                className="text-xs font-bold text-emerald-600 dark:text-emerald-400"
+                className="min-h-[36px] text-xs font-bold text-[#14532D] underline underline-offset-4 dark:text-[#6EE7B7]"
               >
-                Semua Pesanan →
+                Semua pesanan
               </button>
             </div>
-            <div
-              onClick={() => setDetailBooking(nextUpcoming)}
-              className="bento-card cursor-pointer rounded-3xl p-4 transition hover:-translate-y-0.5"
-            >
-              <div className="flex items-start justify-between gap-2">
+            <div className="club-card-elevated rounded-2xl p-4 sm:p-5">
+              <button
+                type="button"
+                onClick={() => setDetailBooking(nextUpcoming)}
+                className="flex w-full items-start justify-between gap-2 text-left"
+              >
                 <div>
-                  <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <p className="text-xs font-bold text-[#14532D] dark:text-[#6EE7B7]">
                     {formatTanggalLengkap(nextUpcoming.date)}
                   </p>
-                  <p className="mt-0.5 text-base font-extrabold text-slate-900 dark:text-white">
-                    {nextUpcoming.courtName} •{' '}
+                  <p className="font-display mt-0.5 text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                    {nextUpcoming.courtName} ·{' '}
                     <span className="font-mono-num">
-                      {nextUpcoming.startTime}–{nextUpcoming.endTime}
+                      {nextUpcoming.startTime} - {nextUpcoming.endTime}
                     </span>
                   </p>
-                  <p className="font-mono-num text-[11px] text-slate-500">{nextUpcoming.invoiceNo}</p>
+                  <p className="font-mono-num text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                    {nextUpcoming.invoiceNo}
+                  </p>
                 </div>
                 <StatusBadge status={nextUpcoming.status} />
-              </div>
+              </button>
 
               {nextUpcoming.grandTotal > nextUpcoming.paidAmount && (
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-amber-50 px-3.5 py-2.5 dark:bg-amber-500/15">
-                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FDEADF] px-3.5 py-2.5 dark:bg-[#C2410C]/20">
+                  <span className="text-xs font-bold text-[#9A3109] dark:text-[#FDBA74]">
                     {nextUpcoming.qrisPendingVerification
-                      ? 'Menunggu Verifikasi QRIS Kasir'
-                      : `Sisa: ${formatRupiah(nextUpcoming.grandTotal - nextUpcoming.paidAmount)}`}
+                      ? 'Pembayaran QRIS sedang menunggu verifikasi kasir'
+                      : `Sisa tagihan: ${formatRupiah(nextUpcoming.grandTotal - nextUpcoming.paidAmount)}`}
                   </span>
                   {!nextUpcoming.qrisPendingVerification && (
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      onClick={() =>
                         setPendingQris({
                           booking: nextUpcoming,
                           amount: nextUpcoming.grandTotal - nextUpcoming.paidAmount,
-                        });
-                      }}
-                      className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow active:scale-95"
+                        })
+                      }
+                      className="club-btn-accent flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold"
                     >
-                      <QrCode className="h-3.5 w-3.5" />
+                      <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                       Bayar QRIS
                     </button>
                   )}
@@ -212,61 +219,70 @@ export function CustomerHomeScreen() {
           </section>
         )}
 
-        {/* Pilihan Lapangan dengan Foto Realistis */}
+        {/* Pilihan Lapangan */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Pilihan Lapangan • {venue.name}
+            <h2 className="font-display text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              Pilih lapangan di {venue.name}
             </h2>
             <button
               type="button"
               onClick={() => setActiveTab('jadwal')}
-              className="text-xs font-bold text-emerald-600 dark:text-emerald-400"
+              className="min-h-[36px] text-xs font-bold text-[#14532D] underline underline-offset-4 dark:text-[#6EE7B7]"
             >
-              Kalender →
+              Lihat kalender penuh
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {courtAvailabilityToday.map(({ court, freeSlots }) => (
-              <div
+              <article
                 key={court.id}
-                className="bento-card group flex flex-col overflow-hidden rounded-3xl transition hover:-translate-y-0.5"
+                className="club-card club-lift flex flex-col overflow-hidden rounded-2xl"
               >
-                <div className="relative h-40 overflow-hidden">
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#141A17]">
                   <img
                     src={getCourtImage(court)}
-                    alt={court.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    alt={`Foto ${court.name}`}
+                    width={960}
+                    height={540}
+                    className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
-                  <span className="absolute right-3 top-3 rounded-full bg-emerald-400 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 shadow-lg">
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#0B100D]/90 via-[#0B100D]/30 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <span className="absolute right-3 top-3 rounded-md bg-[#FFFDF8] px-2.5 py-1 text-xs font-bold text-[#14532D] dark:bg-[#19201C] dark:text-[#6EE7B7]">
                     {freeSlots.length} slot kosong hari ini
                   </span>
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <h3 className="text-lg font-extrabold text-white">{court.name}</h3>
-                    <p className="text-xs font-medium text-emerald-200">
-                      Lantai {court.surface} • Standar Turnamen
-                    </p>
+                  <div className="absolute inset-x-4 bottom-3 text-white">
+                    <h3 className="font-display text-lg font-extrabold">{court.name}</h3>
+                    <p className="text-xs text-[#D7E2DA]">Lantai {court.surface}</p>
                   </div>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between p-4">
-                  <div className="grid grid-cols-2 gap-2.5 rounded-2xl bg-slate-50 p-3 text-xs dark:bg-white/[0.04]">
+                  <div className="club-well grid grid-cols-2 gap-3 rounded-xl p-3 text-xs">
                     <div>
-                      <p className="text-[10px] font-semibold text-slate-500">Siang (Reguler)</p>
-                      <p className="font-mono-num mt-0.5 font-extrabold text-slate-900 dark:text-white">
+                      <p className="text-[11px] font-semibold text-[#4E5650] dark:text-[#B2BCB5]">
+                        Tarif siang
+                      </p>
+                      <p className="font-mono-num mt-0.5 font-bold text-[#181C19] dark:text-[#F4F0E8]">
                         {formatRupiah(court.regularPrice)}
-                        <span className="font-sans text-[10px] font-normal text-slate-400">/jam</span>
+                        <span className="font-sans text-[11px] font-normal text-[#4E5650] dark:text-[#B2BCB5]">
+                          /jam
+                        </span>
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold text-slate-500">
+                      <p className="text-[11px] font-semibold text-[#4E5650] dark:text-[#B2BCB5]">
                         Malam ({String(court.primeStartHour).padStart(2, '0')}:00+)
                       </p>
-                      <p className="font-mono-num mt-0.5 font-extrabold text-emerald-600 dark:text-emerald-400">
+                      <p className="font-mono-num mt-0.5 font-bold text-[#14532D] dark:text-[#6EE7B7]">
                         {formatRupiah(court.primePrice)}
-                        <span className="font-sans text-[10px] font-normal text-slate-400">/jam</span>
+                        <span className="font-sans text-[11px] font-normal text-[#4E5650] dark:text-[#B2BCB5]">
+                          /jam
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -274,25 +290,26 @@ export function CustomerHomeScreen() {
                   <button
                     type="button"
                     onClick={() => setBookingModal({ open: true, courtId: court.id })}
-                    className="mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-xs font-extrabold text-white shadow-md shadow-emerald-600/20 transition hover:brightness-110 active:scale-95"
+                    className="club-btn-primary mt-3.5 flex min-h-[46px] w-full items-center justify-center rounded-xl text-xs font-extrabold"
                   >
                     Booking {court.name}
-                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </section>
 
         {/* Bantuan Admin WA */}
         {venue.phone && (
-          <div className="bento-card flex items-center justify-between gap-3 rounded-3xl p-4">
-            <div className="min-w-0">
-              <p className="text-sm font-extrabold text-slate-900 dark:text-white">
-                Booking Turnamen / Member Rutin?
+          <div className="club-card flex flex-col items-start justify-between gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Butuh jadwal turnamen atau member rutin?
               </p>
-              <p className="text-xs text-slate-500">Hubungi Admin {venue.name} via WhatsApp</p>
+              <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                Hubungi pengelola {venue.name} langsung melalui WhatsApp.
+              </p>
             </div>
             <button
               type="button"
@@ -303,10 +320,10 @@ export function CustomerHomeScreen() {
                   true
                 )
               }
-              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3.5 py-2.5 text-xs font-extrabold text-emerald-700 active:scale-95 dark:text-emerald-300"
+              className="club-btn-primary flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl px-4 text-xs font-bold"
             >
-              <MessageCircle className="h-4 w-4" />
-              Chat WA
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Chat WhatsApp
             </button>
           </div>
         )}

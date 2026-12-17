@@ -189,18 +189,18 @@ export function FinanceScreen() {
   };
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
+    <div className="club-reveal space-y-4 pb-6 lg:pb-8">
       {/* Header */}
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
-        <div className="flex items-center justify-between">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="flex items-center gap-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
-              {isOwner && <Eye className="h-5 w-5 text-emerald-600" />}
+            <h1 className="font-display flex items-center gap-1.5 text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              {isOwner && <Eye className="h-5 w-5 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />}
               {isOwner ? 'Pantau Keuangan & Laporan' : 'Keuangan & Laporan'}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
               {dateRange.label}
-              {isOwner && ' • Mode Pantau (Read-Only)'}
+              {isOwner && ' · Mode Pantau'}
             </p>
           </div>
           {!isOwner && (
@@ -208,25 +208,24 @@ export function FinanceScreen() {
               <button
                 type="button"
                 onClick={() => setShowPos(true)}
-                className="flex items-center gap-1 rounded-xl bg-amber-100 px-2.5 py-2 text-xs font-bold text-amber-800 active:scale-95 dark:bg-amber-500/20 dark:text-amber-300"
+                className="flex min-h-[40px] items-center gap-1 rounded-xl bg-[#FDEADF] px-3 text-xs font-bold text-[#9A3109] dark:bg-[#C2410C]/20 dark:text-[#FDBA74]"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
+                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                 Kasir
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddTx(true)}
-                className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm active:scale-95"
+                className="club-btn-primary flex min-h-[40px] items-center gap-1 rounded-xl px-3.5 text-xs font-bold"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 Catat
               </button>
             </div>
           )}
         </div>
 
-        {/* Period Pills */}
-        <div className="mt-3 grid grid-cols-4 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="mt-3 grid grid-cols-4 gap-1.5 rounded-xl bg-[#EDE7DC] p-1 dark:bg-[#232C27]">
           {(
             [
               { key: 'today', label: 'Hari Ini' },
@@ -239,10 +238,11 @@ export function FinanceScreen() {
               key={item.key}
               type="button"
               onClick={() => setPeriod(item.key)}
-              className={`rounded-lg py-1.5 text-xs font-bold transition ${
+              aria-pressed={period === item.key}
+              className={`min-h-[38px] rounded-lg text-xs font-bold transition ${
                 period === item.key
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                  : 'text-[#4E5650] dark:text-[#B2BCB5]'
               }`}
             >
               {item.label}
@@ -270,49 +270,48 @@ export function FinanceScreen() {
 
       <div className="space-y-4 px-4 lg:px-0">
         {/* Ringkasan Laba Bersih & KPI */}
-        <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-emerald-950 p-4 text-white shadow-lg">
-          <p className="text-xs font-medium text-emerald-200">Laba Bersih Periode Ini</p>
-          <p className="mt-1 text-2xl font-black tracking-tight">
+        <div className="rounded-2xl border border-[#2D3832] bg-[#141A17] p-5 text-[#F4F0E8]">
+          <p className="text-xs font-semibold text-[#6EE7B7]">Laba bersih periode ini</p>
+          <p className="font-mono-num mt-1 text-3xl font-bold tracking-tight">
             {formatRupiah(metrics.netProfit)}
           </p>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl bg-white/10 p-3">
-              <p className="flex items-center gap-1 text-[11px] text-emerald-300">
-                <TrendingUp className="h-3.5 w-3.5" />
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-[#1E2722] p-3">
+              <p className="flex items-center gap-1 text-xs text-[#6EE7B7]">
+                <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
                 Total Pemasukan
               </p>
-              <p className="mt-1 text-base font-extrabold">{formatRupiah(metrics.totalIncome)}</p>
-              <p className="mt-0.5 text-[10px] text-slate-300">
-                Sewa {formatRupiahCompact(metrics.sewaIncome)} • Kantin{' '}
+              <p className="font-mono-num mt-1 text-base font-bold">{formatRupiah(metrics.totalIncome)}</p>
+              <p className="mt-0.5 text-[11px] text-[#B2BCB5]">
+                Sewa {formatRupiahCompact(metrics.sewaIncome)} · Kantin{' '}
                 {formatRupiahCompact(metrics.kantinIncome)}
               </p>
             </div>
-            <div className="rounded-2xl bg-white/10 p-3">
-              <p className="flex items-center gap-1 text-[11px] text-rose-300">
-                <TrendingDown className="h-3.5 w-3.5" />
+            <div className="rounded-xl bg-[#1E2722] p-3">
+              <p className="flex items-center gap-1 text-xs text-[#FDA4AF]">
+                <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
                 Total Pengeluaran
               </p>
-              <p className="mt-1 text-base font-extrabold">{formatRupiah(metrics.totalExpense)}</p>
-              <p className="mt-0.5 text-[10px] text-amber-300">
+              <p className="font-mono-num mt-1 text-base font-bold">{formatRupiah(metrics.totalExpense)}</p>
+              <p className="mt-0.5 text-[11px] text-[#FDBA74]">
                 Sisa DP: {formatRupiahCompact(metrics.unpaidDp)}
               </p>
             </div>
           </div>
 
-          {/* Metode Pembayaran */}
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center">
             <div>
-              <p className="text-[10px] text-slate-400">Tunai</p>
-              <p className="text-xs font-bold text-white">{formatRupiahCompact(metrics.byMethod.Tunai)}</p>
+              <p className="text-[11px] text-[#B2BCB5]">Tunai</p>
+              <p className="font-mono-num text-xs font-bold text-white">{formatRupiahCompact(metrics.byMethod.Tunai)}</p>
             </div>
             <div>
-              <p className="text-[10px] text-slate-400">QRIS</p>
-              <p className="text-xs font-bold text-white">{formatRupiahCompact(metrics.byMethod.QRIS)}</p>
+              <p className="text-[11px] text-[#B2BCB5]">QRIS</p>
+              <p className="font-mono-num text-xs font-bold text-white">{formatRupiahCompact(metrics.byMethod.QRIS)}</p>
             </div>
             <div>
-              <p className="text-[10px] text-slate-400">Transfer</p>
-              <p className="text-xs font-bold text-white">{formatRupiahCompact(metrics.byMethod.Transfer)}</p>
+              <p className="text-[11px] text-[#B2BCB5]">Transfer</p>
+              <p className="font-mono-num text-xs font-bold text-white">{formatRupiahCompact(metrics.byMethod.Transfer)}</p>
             </div>
           </div>
         </div>
@@ -322,43 +321,43 @@ export function FinanceScreen() {
           <button
             type="button"
             onClick={handleExportPdf}
-            className="flex flex-col items-center gap-1 rounded-2xl bg-white p-2.5 text-[11px] font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 active:scale-95 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800"
+            className="club-card flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl p-2 text-xs font-bold text-[#181C19] transition hover:bg-[#EDE7DC] dark:text-[#F4F0E8] dark:hover:bg-[#232C27]"
           >
-            <FileText className="h-5 w-5 text-rose-500" />
+            <FileText className="h-4 w-4 text-[#9F1239] dark:text-[#FDA4AF]" aria-hidden="true" />
             PDF
           </button>
           <button
             type="button"
             onClick={handleExportExcel}
-            className="flex flex-col items-center gap-1 rounded-2xl bg-white p-2.5 text-[11px] font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 active:scale-95 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800"
+            className="club-card flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl p-2 text-xs font-bold text-[#181C19] transition hover:bg-[#EDE7DC] dark:text-[#F4F0E8] dark:hover:bg-[#232C27]"
           >
-            <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
+            <FileSpreadsheet className="h-4 w-4 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />
             Excel
           </button>
           <button
             type="button"
             onClick={handleExportCsv}
-            className="flex flex-col items-center gap-1 rounded-2xl bg-white p-2.5 text-[11px] font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 active:scale-95 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800"
+            className="club-card flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl p-2 text-xs font-bold text-[#181C19] transition hover:bg-[#EDE7DC] dark:text-[#F4F0E8] dark:hover:bg-[#232C27]"
           >
-            <Download className="h-5 w-5 text-sky-600" />
+            <Download className="h-4 w-4 text-[#B83B0B] dark:text-[#FB923C]" aria-hidden="true" />
             CSV
           </button>
           <button
             type="button"
             onClick={handleShareSummary}
-            className="flex flex-col items-center gap-1 rounded-2xl bg-emerald-600 p-2.5 text-[11px] font-bold text-white shadow-sm active:scale-95"
+            className="club-btn-primary flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl p-2 text-xs font-bold"
           >
-            <Share2 className="h-5 w-5" />
+            <Share2 className="h-4 w-4" aria-hidden="true" />
             Rekap WA
           </button>
         </div>
 
         {/* Grafik Tren 7 Hari */}
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
+        <div className="club-card rounded-2xl p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-white">
-              <BarChart3 className="h-4 w-4 text-emerald-600" />
-              Tren Pemasukan vs Pengeluaran (7 Hari)
+            <h2 className="font-display flex items-center gap-1.5 text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              <BarChart3 className="h-4 w-4 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />
+              Berapa pemasukan dibanding pengeluaran 7 hari terakhir?
             </h2>
             <div className="flex items-center gap-2 text-[10px]">
               <span className="flex items-center gap-1 text-emerald-600">
@@ -397,7 +396,7 @@ export function FinanceScreen() {
 
         {/* Okupansi Lapangan & Jam Tersibuk */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
+          <div className="club-card rounded-2xl p-4">
             <h3 className="mb-2.5 text-xs font-extrabold text-slate-800 dark:text-white">
               Performa Lapangan
             </h3>
@@ -416,9 +415,9 @@ export function FinanceScreen() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-800">
-            <h3 className="mb-2.5 text-xs font-extrabold text-slate-800 dark:text-white">
-              Jam Tersibuk (Peak Hours)
+          <div className="club-card rounded-2xl p-4">
+            <h3 className="mb-2.5 text-xs font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              Jam tersibuk pada periode ini
             </h3>
             {analytics.topHours.length === 0 ? (
               <p className="text-xs text-slate-400">Belum ada data booking pada periode ini.</p>

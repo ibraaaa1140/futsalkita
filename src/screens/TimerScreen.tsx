@@ -52,61 +52,61 @@ export function TimerScreen() {
   }, [bookings, today]);
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
-      {/* Header */}
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
+    <div className="club-reveal space-y-5 pb-6 lg:pb-8">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
-              <Timer className="h-5 w-5 text-emerald-600" />
+            <h1 className="font-display flex items-center gap-2 text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              <Timer className="h-5 w-5 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />
               Timer Lapangan &amp; Alarm
             </h1>
-            <p className="text-xs text-slate-500">
-              Hitung waktu bermain tiap lapangan • Alarm otomatis berbunyi saat waktu habis
+            <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+              Hitung waktu bermain per lapangan, alarm otomatis berbunyi saat waktu habis.
             </p>
           </div>
           <button
             type="button"
             onClick={() => playTimeUpAlarm()}
-            className="flex items-center gap-1.5 rounded-xl bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800 active:scale-95 dark:bg-amber-500/20 dark:text-amber-300"
+            className="flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#F6C8AE] bg-[#FDEADF] px-3.5 text-xs font-bold text-[#9A3109] transition hover:bg-[#FAD6C0] dark:border-[#C2410C]/40 dark:bg-[#C2410C]/20 dark:text-[#FDBA74]"
           >
-            <BellRing className="h-3.5 w-3.5" />
+            <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
             Tes Alarm
           </button>
         </div>
       </div>
 
       <div className="space-y-4 px-4 lg:px-0">
-        {/* Banner Besar Jika Ada Alarm Berbunyi */}
         {ringingTimers.length > 0 && (
-          <div className="animate-pulse rounded-3xl border-2 border-rose-500 bg-rose-600 p-4 text-white shadow-xl">
+          <div
+            role="alert"
+            className="rounded-2xl border-2 border-[#9F1239] bg-[#9F1239] p-4 text-white shadow-lg"
+          >
             <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
-                  <BellRing className="h-6 w-6" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <BellRing className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm font-black uppercase tracking-wider">
-                    WAKTU BERMAIN HABIS!
+                  <p className="font-display text-sm font-extrabold uppercase tracking-wide">
+                    Waktu bermain habis
                   </p>
-                  <p className="text-xs text-rose-100">
-                    {ringingTimers.map((t) => `${t.courtName} (${t.label})`).join(' • ')}
+                  <p className="text-xs text-[#FFE4E6]">
+                    {ringingTimers.map((t) => `${t.courtName} (${t.label})`).join(' · ')}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={stopAllAlarms}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-black text-rose-700 shadow sm:w-auto"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-white px-5 text-xs font-extrabold text-[#9F1239] sm:w-auto"
               >
-                <BellOff className="h-4 w-4" />
+                <BellOff className="h-4 w-4" aria-hidden="true" />
                 Matikan Semua Alarm
               </button>
             </div>
           </div>
         )}
 
-        {/* Grid Timer Independent Per Lapangan */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {activeCourts.map((court) => {
             const timer = courtTimers[court.id];
@@ -114,98 +114,102 @@ export function TimerScreen() {
 
             const totalSec = Math.max(1, timer.durationMinutes * 60);
             const pct = Math.min(100, Math.max(0, (timer.remainingSeconds / totalSec) * 100));
-            const isLow = timer.remainingSeconds > 0 && timer.remainingSeconds <= 300; // <= 5 menit
+            const isLow = timer.remainingSeconds > 0 && timer.remainingSeconds <= 300;
             const courtTodayBookings = todayBookingsByCourt[court.id] || [];
 
             return (
               <div
                 key={court.id}
-                className={`bento-card overflow-hidden rounded-3xl transition ${
-                  timer.alarmRinging ? 'ring-2 ring-rose-500' : ''
+                className={`club-card overflow-hidden rounded-2xl ${
+                  timer.alarmRinging ? 'ring-2 ring-[#9F1239]' : ''
                 }`}
               >
-                {/* Photo Header Lapangan */}
-                <div className="relative h-24 overflow-hidden">
+                <div className="relative aspect-[16/6] overflow-hidden bg-[#141A17]">
                   <img
                     src={getCourtImage(court)}
-                    alt={court.name}
+                    alt={`Foto ${court.name}`}
+                    width={960}
+                    height={360}
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-slate-950/30" />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#0B100D]/92 via-[#0B100D]/55 to-[#0B100D]/25"
+                    aria-hidden="true"
+                  />
                   <div className="absolute inset-x-4 bottom-3 flex items-end justify-between text-white">
                     <div>
-                      <h2 className="text-base font-extrabold">{court.name}</h2>
-                      <p className="text-[11px] text-emerald-200">{timer.label}</p>
+                      <h2 className="font-display text-base font-extrabold">{court.name}</h2>
+                      <p className="text-xs text-[#D7E2DA]">{timer.label}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => toggleCourtTimerSound(court.id)}
-                      className="glass-pill flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-white"
+                      className="flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/20 bg-[#19201C]/85 px-3 text-xs font-bold text-white"
                     >
                       {timer.soundEnabled ? (
                         <>
-                          <Volume2 className="h-3.5 w-3.5 text-emerald-300" /> Alarm ON
+                          <Volume2 className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
+                          Suara Aktif
                         </>
                       ) : (
                         <>
-                          <VolumeX className="h-3.5 w-3.5 text-rose-300" /> Mute
+                          <VolumeX className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                          Senyap
                         </>
                       )}
                     </button>
                   </div>
                 </div>
 
-                {/* Stadium LED Countdown Body */}
                 <div className="space-y-4 p-4">
+                  {/* Matchday Scoreboard Clock */}
                   <div
-                    className={`rounded-2xl p-4 text-center ${
+                    className={`rounded-xl p-4 text-center ${
                       timer.alarmRinging
-                        ? 'bg-rose-950 text-rose-200'
-                        : 'bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 text-white'
+                        ? 'bg-[#881337] text-white'
+                        : 'bg-[#141A17] text-[#F4F0E8]'
                     }`}
                   >
                     <p
-                      className={`font-mono-num text-5xl font-black tracking-widest sm:text-6xl ${
+                      className={`font-mono-num text-5xl font-bold tracking-wider sm:text-6xl ${
                         timer.alarmRinging
-                          ? 'animate-pulse text-rose-400'
+                          ? 'text-white'
                           : isLow
-                          ? 'animate-pulse text-amber-400'
-                          : 'text-emerald-300'
+                          ? 'text-[#FDBA74]'
+                          : 'text-[#6EE7B7]'
                       }`}
                     >
                       {formatClock(timer.remainingSeconds)}
                     </p>
-                    <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-300">
+                    <p className="mt-1.5 text-xs font-semibold text-[#D3DDD6]">
                       {timer.alarmRinging
-                        ? '🔔 WAKTU HABIS — ALARM BERBUNYI!'
+                        ? 'Waktu habis, alarm sedang berbunyi'
                         : timer.running
-                        ? '● SEDANG BERJALAN (Layar Tetap Menyala)'
-                        : 'SIAP / JEDA'}
+                        ? 'Sedang berjalan (layar tetap menyala)'
+                        : 'Siap dimulai atau dijeda'}
                     </p>
 
-                    {/* Progress Bar */}
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${
+                        className={`h-full rounded-full transition-[width] duration-500 ${
                           timer.alarmRinging
-                            ? 'bg-rose-500'
+                            ? 'bg-white'
                             : isLow
-                            ? 'bg-amber-400'
-                            : 'bg-emerald-400'
+                            ? 'bg-[#FB923C]'
+                            : 'bg-[#4ADE80]'
                         }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
                   </div>
 
-                  {/* Kontrol Utama */}
                   {timer.alarmRinging ? (
                     <button
                       type="button"
                       onClick={() => stopCourtAlarm(court.id)}
-                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-600 py-3.5 text-sm font-black text-white shadow-lg active:scale-95"
+                      className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#9F1239] text-sm font-extrabold text-white"
                     >
-                      <BellOff className="h-5 w-5" />
+                      <BellOff className="h-5 w-5" aria-hidden="true" />
                       Matikan Alarm {court.name}
                     </button>
                   ) : (
@@ -215,54 +219,56 @@ export function TimerScreen() {
                         onClick={() =>
                           timer.running ? pauseCourtTimer(court.id) : startCourtTimer(court.id)
                         }
-                        className={`flex flex-1 items-center justify-center gap-2 rounded-2xl py-3 text-sm font-extrabold shadow active:scale-95 ${
+                        className={`flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl text-sm font-extrabold transition ${
                           timer.running
-                            ? 'bg-amber-500 text-slate-950'
-                            : 'bg-emerald-600 text-white'
+                            ? 'bg-[#B83B0B] text-white hover:bg-[#9A3109]'
+                            : 'club-btn-primary'
                         }`}
                       >
                         {timer.running ? (
                           <>
-                            <Pause className="h-4 w-4" /> Jeda
+                            <Pause className="h-4 w-4" aria-hidden="true" /> Jeda
                           </>
                         ) : (
                           <>
-                            <Play className="h-4 w-4" /> Mulai Timer
+                            <Play className="h-4 w-4" aria-hidden="true" /> Mulai Timer
                           </>
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => addCourtTimerMinutes(court.id, 5)}
-                        className="flex items-center gap-0.5 rounded-2xl bg-slate-100 px-3 py-3 text-xs font-extrabold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
+                        className="flex min-h-[46px] items-center gap-0.5 rounded-xl bg-[#EDE7DC] px-3.5 text-xs font-bold text-[#181C19] hover:bg-[#DED7CA] dark:bg-[#232C27] dark:text-[#F4F0E8]"
                       >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         5m
                       </button>
                       <button
                         type="button"
                         onClick={() => resetCourtTimer(court.id)}
-                        aria-label="Reset timer"
-                        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 active:scale-95 dark:bg-slate-800 dark:text-slate-300"
+                        aria-label={`Reset timer ${court.name}`}
+                        className="flex h-[46px] w-[46px] items-center justify-center rounded-xl bg-[#EDE7DC] text-[#181C19] hover:bg-[#DED7CA] dark:bg-[#232C27] dark:text-[#F4F0E8]"
                       >
-                        <RotateCcw className="h-4 w-4" />
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   )}
 
-                  {/* Preset Durasi Cepat + Input Menit Kustom */}
-                  <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-                    <p className="text-[11px] font-bold text-slate-500">Atur Durasi Cepat (Menit):</p>
-                    <div className="grid grid-cols-6 gap-1">
+                  <div className="space-y-2 border-t border-[#DED7CA] pt-3 dark:border-[#2D3832]">
+                    <p className="text-xs font-bold text-[#4E5650] dark:text-[#B2BCB5]">
+                      Atur durasi cepat (menit):
+                    </p>
+                    <div className="grid grid-cols-6 gap-1.5">
                       {PRESET_MINUTES.map((m) => (
                         <button
                           key={m}
                           type="button"
                           onClick={() => setCourtTimerDuration(court.id, m, 'Sesi Main')}
-                          className={`rounded-xl py-1.5 text-[11px] font-bold transition ${
+                          aria-pressed={timer.durationMinutes === m}
+                          className={`min-h-[38px] rounded-lg font-mono-num text-xs font-bold transition ${
                             timer.durationMinutes === m
-                              ? 'bg-emerald-600 text-white shadow-sm'
-                              : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                              ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                              : 'bg-[#EDE7DC] text-[#181C19] dark:bg-[#232C27] dark:text-[#F4F0E8]'
                           }`}
                         >
                           {m}m
@@ -270,17 +276,18 @@ export function TimerScreen() {
                       ))}
                     </div>
 
-                    <div className="flex gap-1.5 pt-1">
+                    <div className="flex gap-2 pt-1">
                       <input
                         type="number"
                         min={1}
                         max={240}
+                        aria-label={`Durasi kustom dalam menit untuk ${court.name}`}
                         placeholder="Menit kustom (misal: 10)"
                         value={customMins[court.id] || ''}
                         onChange={(e) =>
                           setCustomMins((prev) => ({ ...prev, [court.id]: e.target.value }))
                         }
-                        className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                        className="club-input min-h-[42px] flex-1 rounded-xl px-3 text-xs font-semibold"
                       />
                       <button
                         type="button"
@@ -291,18 +298,17 @@ export function TimerScreen() {
                             setCustomMins((prev) => ({ ...prev, [court.id]: '' }));
                           }
                         }}
-                        className="rounded-xl bg-slate-900 px-3.5 text-xs font-bold text-white dark:bg-emerald-600"
+                        className="club-btn-primary min-h-[42px] rounded-xl px-4 text-xs font-bold"
                       >
                         Setel
                       </button>
                     </div>
                   </div>
 
-                  {/* Tautkan Cepat ke Booking Hari Ini di Lapangan Ini */}
                   {courtTodayBookings.length > 0 && (
-                    <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
-                      <p className="mb-1.5 text-[11px] font-bold text-slate-500">
-                        Mulai Timer dari Jadwal Hari Ini:
+                    <div className="border-t border-[#DED7CA] pt-3 dark:border-[#2D3832]">
+                      <p className="mb-2 text-xs font-bold text-[#4E5650] dark:text-[#B2BCB5]">
+                        Mulai timer dari jadwal hari ini:
                       </p>
                       <div className="space-y-1.5">
                         {courtTodayBookings.map((b) => (
@@ -310,13 +316,13 @@ export function TimerScreen() {
                             key={b.id}
                             type="button"
                             onClick={() => launchTimerFromBooking(b)}
-                            className="flex w-full items-center justify-between rounded-xl bg-emerald-50/70 px-3 py-2 text-left text-xs transition hover:bg-emerald-50 dark:bg-emerald-500/10"
+                            className="flex min-h-[44px] w-full items-center justify-between rounded-xl bg-[#E6F0EA] px-3.5 py-2 text-left text-xs transition hover:bg-[#D5E6DC] dark:bg-[#1F7A44]/20 dark:hover:bg-[#1F7A44]/30"
                           >
-                            <span className="font-bold text-slate-900 dark:text-white">
-                              {b.startTime}–{b.endTime} • {b.customerName}
+                            <span className="font-bold text-[#181C19] dark:text-[#F4F0E8]">
+                              {b.startTime}-{b.endTime} · {b.customerName}
                             </span>
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                              Mulai →
+                            <span className="font-bold text-[#14532D] dark:text-[#6EE7B7]">
+                              Mulai
                             </span>
                           </button>
                         ))}

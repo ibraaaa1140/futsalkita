@@ -320,39 +320,39 @@ export function SettingsScreen() {
       ] as const);
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
+    <div className="club-reveal space-y-4 pb-6 lg:pb-8">
       {/* Header */}
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <h1 className="font-display text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
               {isOwner ? 'Kelola Web & Pengaturan Owner' : 'Kelola Stok Kantin & Pelanggan'}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
               {isOwner
-                ? `${venue.name} • Logo, Foto Lapangan, QRIS, Tarif, Stok, User & Backup`
-                : `Akses Kasir • ${venue.name}`}
+                ? `${venue.name} · Logo, Foto Lapangan, QRIS, Tarif, Stok, User & Backup`
+                : `Akses Kasir · ${venue.name}`}
             </p>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Ganti tema"
-              className="flex items-center gap-1 rounded-xl bg-slate-100 px-2.5 py-2 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              aria-label={venue.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDE7DC] text-[#181C19] transition hover:bg-[#DED7CA] dark:bg-[#232C27] dark:text-[#F4F0E8]"
             >
               {venue.theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-400" />
+                <Sun className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
             <button
               type="button"
               onClick={logout}
-              className="flex items-center gap-1 rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#F4C2BE] bg-[#FCE8E6] px-3 text-xs font-bold text-[#9F1239] dark:border-[#9F1239]/40 dark:bg-[#9F1239]/20 dark:text-[#FDA4AF]"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Keluar
             </button>
           </div>
@@ -368,13 +368,14 @@ export function SettingsScreen() {
                 key={item.id}
                 type="button"
                 onClick={() => setSubTab(item.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                aria-pressed={active}
+                className={`flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition ${
                   active
-                    ? 'bg-emerald-600 text-white shadow'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                    : 'bg-[#EDE7DC] text-[#4E5650] hover:text-[#181C19] dark:bg-[#232C27] dark:text-[#B2BCB5]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {item.label}
               </button>
             );
@@ -385,7 +386,7 @@ export function SettingsScreen() {
       <div className="px-4 lg:px-0">
         {/* 1. PROFIL VENUE, LOGO & FOTO LATAR UTAMA (OWNER ONLY) */}
         {isOwner && subTab === 'venue' && (
-          <div className="bento-card space-y-4 rounded-3xl p-4 sm:p-5">
+          <div className="club-card space-y-4 rounded-3xl p-4 sm:p-5">
             {/* Logo Lapangan Uploader */}
             <div className="flex items-center gap-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-500/25 dark:bg-emerald-500/10">
               <img
@@ -456,7 +457,7 @@ export function SettingsScreen() {
                       <button
                         type="button"
                         onClick={() => setVenueDraft({ ...venueDraft, heroImageDataUrl: '' })}
-                        className="rounded-xl bg-white/20 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur"
+                        className="rounded-xl bg-[#181C19]/85 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#181C19]"
                       >
                         Reset
                       </button>
@@ -578,7 +579,7 @@ export function SettingsScreen() {
         {/* 2. PENGATURAN QRIS TOKO RESMI (OWNER ONLY) */}
         {isOwner && subTab === 'qris' && (
           <div className="space-y-4">
-            <div className="bento-card rounded-3xl p-4 sm:p-5">
+            <div className="club-card rounded-3xl p-4 sm:p-5">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
                 <QrCode className="h-5 w-5 text-emerald-600" />
                 QRIS Dinamis Toko (Otomatis Sesuai Nominal)
@@ -679,7 +680,7 @@ export function SettingsScreen() {
             </div>
 
             {venue.qrisStaticPayload && (
-              <div className="bento-card rounded-3xl p-4">
+              <div className="club-card rounded-3xl p-4">
                 <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">
                   Cek Tampilan QRIS Dinamis
                 </h3>
@@ -736,7 +737,7 @@ export function SettingsScreen() {
 
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {courts.map((c) => (
-                <div key={c.id} className="bento-card overflow-hidden rounded-3xl">
+                <div key={c.id} className="club-card overflow-hidden rounded-3xl">
                   <div className="relative h-32 overflow-hidden">
                     <img
                       src={getCourtImage(c)}
@@ -825,7 +826,7 @@ export function SettingsScreen() {
             </button>
 
             {products.length === 0 ? (
-              <div className="bento-card rounded-3xl border-dashed p-8 text-center text-xs text-slate-500">
+              <div className="club-card rounded-3xl border-dashed p-8 text-center text-xs text-slate-500">
                 Belum ada item kantin atau sewa perlengkapan. Tekan tombol di atas untuk menambah produk.
               </div>
             ) : (
@@ -833,7 +834,7 @@ export function SettingsScreen() {
                 {products.map((p) => (
                   <div
                     key={p.id}
-                    className="bento-card flex items-center justify-between rounded-2xl p-3.5"
+                    className="club-card flex items-center justify-between rounded-2xl p-3.5"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -917,7 +918,7 @@ export function SettingsScreen() {
             </div>
 
             {filteredCustomers.length === 0 ? (
-              <div className="bento-card rounded-3xl border-dashed p-8 text-center text-xs text-slate-500">
+              <div className="club-card rounded-3xl border-dashed p-8 text-center text-xs text-slate-500">
                 Belum ada data pelanggan. Pelanggan otomatis tercatat saat mendaftar atau melakukan booking.
               </div>
             ) : (
@@ -928,7 +929,7 @@ export function SettingsScreen() {
                   return (
                     <div
                       key={c.id}
-                      className="bento-card flex items-center justify-between rounded-2xl p-3.5"
+                      className="club-card flex items-center justify-between rounded-2xl p-3.5"
                     >
                       <div>
                         <div className="flex items-center gap-1.5">
@@ -1011,7 +1012,7 @@ export function SettingsScreen() {
               {users.map((u) => (
                 <div
                   key={u.id}
-                  className="bento-card flex items-center justify-between rounded-2xl p-3.5"
+                  className="club-card flex items-center justify-between rounded-2xl p-3.5"
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
@@ -1080,7 +1081,7 @@ export function SettingsScreen() {
         {/* 7. BACKUP & RESTORE OFFLINE (OWNER ONLY) */}
         {isOwner && subTab === 'backup' && (
           <div className="space-y-4">
-            <div className="bento-card rounded-3xl p-4 sm:p-5">
+            <div className="club-card rounded-3xl p-4 sm:p-5">
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
                 Backup &amp; Restore Database (.JSON)
               </h2>
@@ -1229,7 +1230,7 @@ export function SettingsScreen() {
                     <button
                       type="button"
                       onClick={() => setCourtModal({ ...courtModal, imageDataUrl: '' })}
-                      className="rounded-xl bg-white/20 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur"
+                      className="rounded-xl bg-[#181C19]/85 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#181C19]"
                     >
                       Pakai Default
                     </button>

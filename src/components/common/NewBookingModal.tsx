@@ -350,7 +350,7 @@ export function NewBookingModal({
                 min={getTodayDateStr()}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="club-input w-full rounded-xl py-2.5 pl-9 pr-3 text-sm font-medium"
               />
             </div>
           </div>
@@ -361,7 +361,7 @@ export function NewBookingModal({
             <select
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="club-input w-full rounded-xl px-3 py-2.5 text-sm font-medium"
             >
               {timeOptions.map((t) => {
                 const disabled = isSlotInPast(date, t);
@@ -469,7 +469,7 @@ export function NewBookingModal({
               setCustomerName(e.target.value);
               if (!isPelanggan) setCustomerId(undefined);
             }}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className="club-input w-full rounded-xl px-3.5 py-2.5 text-sm"
           />
           <div className={`grid gap-2.5 ${isPelanggan ? 'grid-cols-1' : 'grid-cols-2'}`}>
             <input
@@ -477,7 +477,7 @@ export function NewBookingModal({
               placeholder="No. WhatsApp"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="club-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
             {!isPelanggan && (
               <button

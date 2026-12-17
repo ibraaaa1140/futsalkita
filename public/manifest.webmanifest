@@ -1,11 +1,11 @@
 {
-  "name": "FutsalKita — Portal Resmi Lapangan Futsal",
+  "name": "FutsalKita | Portal Resmi Lapangan Futsal",
   "short_name": "FutsalKita",
-  "description": "Aplikasi Web Booking Lapangan Futsal, QRIS Dinamis, Kasir, Timer Lapangan & Pemantauan Owner — © 2026 by IbraDev",
+  "description": "Aplikasi Web Booking Lapangan Futsal, QRIS Dinamis, Kasir, Timer Lapangan, dan Pemantauan Owner. Copyright 2026 by IbraDev.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#070b12",
-  "theme_color": "#059669",
+  "background_color": "#111613",
+  "theme_color": "#14532D",
   "lang": "id",
   "icons": [
     {

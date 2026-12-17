@@ -116,21 +116,21 @@ export function ScheduleScreen() {
   };
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
+    <div className="club-reveal space-y-4 pb-6 lg:pb-8">
       {/* Top Sticky Header */}
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="flex items-center gap-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
+            <h1 className="font-display flex items-center gap-1.5 text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
               {isOwner
                 ? 'Pantau Jadwal & Lapangan'
                 : isPelanggan
-                ? `Cek Jadwal • ${venue.name}`
+                ? `Cek Jadwal · ${venue.name}`
                 : 'Jadwal Booking'}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
               {formatTanggalLengkap(selectedDate)}
-              {isOwner && ' • Mode Pantau (Read-Only)'}
+              {isOwner && ' · Mode Pantau'}
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -138,9 +138,9 @@ export function ScheduleScreen() {
               <button
                 type="button"
                 onClick={handleOpenShareSlots}
-                className="flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 active:scale-95 dark:bg-emerald-500/15 dark:text-emerald-300"
+                className="flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#14532D] bg-[#E6F0EA] px-3 text-xs font-bold text-[#14532D] transition hover:bg-[#D5E6DC] dark:border-[#6EE7B7]/40 dark:bg-[#1F7A44]/20 dark:text-[#6EE7B7]"
               >
-                <Share2 className="h-3.5 w-3.5" />
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Slot Kosong
               </button>
             )}
@@ -153,9 +153,9 @@ export function ScheduleScreen() {
                     courtId: selectedCourtId === 'all' ? activeCourts[0]?.id : selectedCourtId,
                   })
                 }
-                className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm active:scale-95"
+                className="club-btn-accent flex min-h-[42px] items-center gap-1 rounded-xl px-3.5 text-xs font-bold"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 {isPelanggan ? 'Pesan' : 'Booking'}
               </button>
             )}
@@ -165,16 +165,20 @@ export function ScheduleScreen() {
         {/* Pencarian Booking (Kasir & Owner) */}
         {!isPelanggan && (
           <div className="relative mt-2.5">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search
+              className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#4E5650] dark:text-[#B2BCB5]"
+              aria-hidden="true"
+            />
             <input
               type="text"
+              aria-label="Cari booking berdasarkan nama tim atau nomor nota"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 if (e.target.value.trim()) setViewMode('list');
               }}
-              placeholder="Cari nama tim / nomor nota INV-..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              placeholder="Cari nama tim atau nomor nota INV-..."
+              className="club-input min-h-[42px] w-full rounded-xl py-2 pl-9 pr-3 text-xs"
             />
           </div>
         )}
@@ -194,31 +198,39 @@ export function ScheduleScreen() {
                     setSelectedDate(d);
                     setSearchQuery('');
                   }}
-                  className={`flex min-w-[50px] shrink-0 flex-col items-center rounded-xl py-1.5 transition ${
+                  aria-pressed={active}
+                  className={`flex min-h-[52px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-xl transition ${
                     active
-                      ? 'bg-emerald-600 text-white shadow'
-                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                      : 'bg-[#EDE7DC] text-[#181C19] hover:bg-[#DED7CA] dark:bg-[#232C27] dark:text-[#F4F0E8]'
                   }`}
                 >
                   <span
-                    className={`text-[10px] font-semibold ${active ? 'text-emerald-100' : 'text-slate-500'}`}
+                    className={`text-[10px] font-semibold ${
+                      active ? 'text-[#D7E2DA]' : 'text-[#4E5650] dark:text-[#B2BCB5]'
+                    }`}
                   >
                     {d === today ? 'Hr Ini' : getDayShort(d)}
                   </span>
-                  <span className="text-sm font-extrabold">{dt.getDate()}</span>
+                  <span className="font-mono-num text-sm font-bold">{dt.getDate()}</span>
                   <span
                     className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                      count > 0 ? (active ? 'bg-amber-300' : 'bg-emerald-500') : 'bg-transparent'
+                      count > 0 ? (active ? 'bg-[#FDBA74]' : 'bg-[#14532D] dark:bg-[#6EE7B7]') : 'bg-transparent'
                     }`}
+                    aria-hidden="true"
                   />
                 </button>
               );
             })}
           </div>
-          <label className="relative flex h-12 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            <Calendar className="h-4 w-4" />
+          <label
+            aria-label="Pilih tanggal di kalender"
+            className="relative flex h-[52px] w-11 shrink-0 items-center justify-center rounded-xl border border-[#DED7CA] bg-[#F6F3EC] text-[#181C19] dark:border-[#2D3832] dark:bg-[#232C27] dark:text-[#F4F0E8]"
+          >
+            <Calendar className="h-4 w-4" aria-hidden="true" />
             <input
               type="date"
+              aria-label="Pilih tanggal jadwal"
               min={isPelanggan ? today : undefined}
               value={selectedDate}
               onChange={(e) => {
@@ -227,7 +239,7 @@ export function ScheduleScreen() {
                   setSearchQuery('');
                 }
               }}
-              className="absolute inset-0 cursor-pointer opacity-0"
+              className="absolute inset-0 opacity-0"
             />
           </label>
         </div>
@@ -238,10 +250,11 @@ export function ScheduleScreen() {
             <button
               type="button"
               onClick={() => setSelectedCourtId('all')}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+              aria-pressed={selectedCourtId === 'all'}
+              className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-bold transition ${
                 selectedCourtId === 'all'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                  ? 'bg-[#181C19] text-white dark:bg-[#F4F0E8] dark:text-[#111613]'
+                  : 'bg-[#EDE7DC] text-[#4E5650] hover:text-[#181C19] dark:bg-[#232C27] dark:text-[#B2BCB5]'
               }`}
             >
               Semua ({activeCourts.length})
@@ -251,10 +264,11 @@ export function ScheduleScreen() {
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCourtId(c.id)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+                aria-pressed={selectedCourtId === c.id}
+                className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-bold transition ${
                   selectedCourtId === c.id
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                    : 'bg-[#EDE7DC] text-[#4E5650] hover:text-[#181C19] dark:bg-[#232C27] dark:text-[#B2BCB5]'
                 }`}
               >
                 {c.name}
@@ -262,31 +276,32 @@ export function ScheduleScreen() {
             ))}
           </div>
 
-          {/* Tombol Berlabel Jelas: Slot Per Jam vs Daftar Booking */}
           {!isPelanggan && (
-            <div className="grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            <div className="grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-[#EDE7DC] p-1 dark:bg-[#232C27]">
               <button
                 type="button"
                 onClick={() => setViewMode('slots')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                aria-pressed={viewMode === 'slots'}
+                className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold transition ${
                   viewMode === 'slots'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                    : 'text-[#4E5650] dark:text-[#B2BCB5]'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" />
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                 Slot Per Jam
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                aria-pressed={viewMode === 'list'}
+                className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold transition ${
                   viewMode === 'list'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                    : 'text-[#4E5650] dark:text-[#B2BCB5]'
                 }`}
               >
-                <List className="h-3.5 w-3.5" />
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
                 Daftar Booking
               </button>
             </div>
@@ -299,22 +314,20 @@ export function ScheduleScreen() {
         {viewMode === 'slots' ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {visibleCourts.map((court) => (
-              <div
-                key={court.id}
-                className="bento-card overflow-hidden rounded-3xl"
-              >
-                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
-                  <div className="flex items-center gap-2">
+              <div key={court.id} className="club-card overflow-hidden rounded-2xl">
+                <div className="flex items-center justify-between border-b border-[#DED7CA] bg-[#EDE7DC]/70 px-4 py-3 dark:border-[#2D3832] dark:bg-[#232C27]/80">
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className="h-3 w-3 rounded-full"
-                      style={{ backgroundColor: court.color || '#059669' }}
+                      className="h-3 w-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: court.color || '#14532D' }}
+                      aria-hidden="true"
                     />
                     <div>
-                      <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      <h2 className="font-display text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
                         {court.name}
                       </h2>
-                      <p className="text-[11px] text-slate-500">
-                        {court.surface} • Siang {formatRupiah(court.regularPrice)} • Malam (
+                      <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                        {court.surface} · Siang {formatRupiah(court.regularPrice)} · Malam (
                         {String(court.primeStartHour).padStart(2, '0')}:00+){' '}
                         {formatRupiah(court.primePrice)}
                       </p>
@@ -322,7 +335,7 @@ export function ScheduleScreen() {
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#DED7CA] dark:divide-[#2D3832]">
                   {hours.map((h) => {
                     const slotStart = `${String(h).padStart(2, '0')}:00`;
                     const slotEnd = `${String(h + 1).padStart(2, '0')}:00`;
@@ -366,26 +379,28 @@ export function ScheduleScreen() {
                           key={h}
                           type="button"
                           onClick={() => setDetailBooking(conflict)}
-                          className="flex w-full items-center justify-between bg-emerald-50/50 px-4 py-2.5 text-left transition hover:bg-emerald-50 dark:bg-emerald-500/5 dark:hover:bg-emerald-500/10"
+                          className="flex min-h-[50px] w-full items-center justify-between bg-[#E6F0EA]/60 px-4 py-2.5 text-left transition hover:bg-[#E6F0EA] dark:bg-[#1F7A44]/10 dark:hover:bg-[#1F7A44]/20"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="font-mono-num w-12 text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                            <span className="font-mono-num w-12 text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]">
                               {slotStart}
                             </span>
                             <div>
-                              <p className="text-xs font-bold text-slate-900 dark:text-white">
+                              <p className="text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]">
                                 {isPelanggan ? 'Jadwal Saya' : conflict.customerName}
                                 {conflict.isMemberBooking && (
-                                  <span className="ml-1 text-amber-500">★</span>
+                                  <span className="ml-1.5 rounded bg-[#FDEADF] px-1.5 py-0.5 text-[10px] font-bold text-[#9A3109] dark:bg-[#C2410C]/25 dark:text-[#FDBA74]">
+                                    Member
+                                  </span>
                                 )}
                               </p>
-                              <p className="text-[10px] text-slate-500">
-                                {conflict.startTime}–{conflict.endTime}
+                              <p className="text-[11px] text-[#4E5650] dark:text-[#B2BCB5]">
+                                {conflict.startTime}-{conflict.endTime}
                                 {conflict.qrisPendingVerification
-                                  ? ' • Verifikasi QRIS'
+                                  ? ' · Verifikasi QRIS'
                                   : pay.remaining > 0
-                                  ? ` • Sisa ${formatRupiah(pay.remaining)}`
-                                  : ` • Lunas (${pay.methodSummaryLabel})`}
+                                  ? ` · Sisa ${formatRupiah(pay.remaining)}`
+                                  : ` · Lunas (${pay.methodSummaryLabel})`}
                               </p>
                             </div>
                           </div>
@@ -394,45 +409,43 @@ export function ScheduleScreen() {
                       );
                     }
 
-                    // Slot yang sudah lewat dari jam real-time -> NONAKTIF & TIDAK BISA DIPENCET!
                     if (past) {
                       return (
                         <div
                           key={h}
-                          className="flex w-full cursor-not-allowed items-center justify-between bg-slate-100/75 px-4 py-2.5 opacity-55 dark:bg-slate-800/35"
+                          className="flex min-h-[46px] w-full cursor-not-allowed items-center justify-between bg-[#EDE7DC]/70 px-4 py-2.5 opacity-65 dark:bg-[#232C27]/55"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="font-mono-num w-12 text-xs font-bold text-slate-400">
+                            <span className="font-mono-num w-12 text-xs font-bold text-[#4E5650] dark:text-[#B2BCB5]">
                               {slotStart}
                             </span>
-                            <span className="text-xs font-medium text-slate-400">
-                              Waktu Sudah Lewat
+                            <span className="text-xs font-medium text-[#4E5650] dark:text-[#B2BCB5]">
+                              Waktu sudah lewat
                             </span>
                           </div>
-                          <span className="rounded-lg bg-slate-200/80 px-2.5 py-1 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-500">
+                          <span className="rounded-md bg-[#DED7CA] px-2 py-0.5 text-[11px] font-bold text-[#4E5650] dark:bg-[#2D3832] dark:text-[#B2BCB5]">
                             Lewat
                           </span>
                         </div>
                       );
                     }
 
-                    // Owner Read-Only: tidak ada tombol + Pesan pada slot kosong
                     if (isOwner) {
                       return (
                         <div
                           key={h}
-                          className="flex w-full items-center justify-between px-4 py-2.5"
+                          className="flex min-h-[46px] w-full items-center justify-between px-4 py-2.5"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="font-mono-num w-12 text-xs font-bold text-slate-500">
+                            <span className="font-mono-num w-12 text-xs font-bold text-[#4E5650] dark:text-[#B2BCB5]">
                               {slotStart}
                             </span>
-                            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                              Kosong • {formatRupiah(slotPrice.total)}
+                            <span className="text-xs font-semibold text-[#14532D] dark:text-[#6EE7B7]">
+                              Kosong · {formatRupiah(slotPrice.total)}
                             </span>
                           </div>
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                            <Eye className="h-3 w-3" />
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#E6F0EA] px-2 py-0.5 text-[11px] font-bold text-[#14532D] dark:bg-[#1F7A44]/20 dark:text-[#6EE7B7]">
+                            <Eye className="h-3 w-3" aria-hidden="true" />
                             Tersedia
                           </span>
                         </div>
@@ -450,17 +463,17 @@ export function ScheduleScreen() {
                             startTime: slotStart,
                           })
                         }
-                        className="flex w-full items-center justify-between px-4 py-2.5 text-left transition hover:bg-slate-50 active:bg-emerald-50 dark:hover:bg-slate-800/60"
+                        className="flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left transition hover:bg-[#EDE7DC]/70 active:bg-[#E6F0EA] dark:hover:bg-[#232C27]"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="font-mono-num w-12 text-xs font-bold text-slate-500 dark:text-slate-400">
+                          <span className="font-mono-num w-12 text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]">
                             {slotStart}
                           </span>
-                          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                            Tersedia • {formatRupiah(slotPrice.total)}
+                          <span className="text-xs font-semibold text-[#14532D] dark:text-[#6EE7B7]">
+                            Tersedia · {formatRupiah(slotPrice.total)}
                           </span>
                         </div>
-                        <span className="rounded-lg bg-emerald-600/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                        <span className="rounded-lg bg-[#E6F0EA] px-2.5 py-1 text-xs font-bold text-[#14532D] dark:bg-[#1F7A44]/25 dark:text-[#6EE7B7]">
                           + Pesan
                         </span>
                       </button>
@@ -473,16 +486,16 @@ export function ScheduleScreen() {
         ) : (
           <div className="space-y-2.5">
             {dayBookings.length === 0 ? (
-              <div className="bento-card rounded-3xl border-dashed p-8 text-center">
-                <Clock className="mx-auto h-8 w-8 text-slate-300" />
-                <p className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+              <div className="club-card rounded-2xl border-dashed p-8 text-center">
+                <Clock className="mx-auto h-7 w-7 text-[#4E5650] opacity-60" aria-hidden="true" />
+                <p className="mt-2 text-sm font-bold text-[#181C19] dark:text-[#F4F0E8]">
                   {searchQuery ? 'Tidak ada booking yang cocok' : 'Belum ada booking pada tanggal ini'}
                 </p>
                 {canBook && (
                   <button
                     type="button"
                     onClick={() => setBookingModalState({ open: true })}
-                    className="mt-3 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white"
+                    className="club-btn-accent mt-3 min-h-[42px] rounded-xl px-4 text-xs font-bold"
                   >
                     + Buat Booking Baru
                   </button>
@@ -492,36 +505,37 @@ export function ScheduleScreen() {
               dayBookings.map((b) => {
                 const pay = getBookingPaymentSummary(b);
                 return (
-                  <div
+                  <button
                     key={b.id}
+                    type="button"
                     onClick={() => setDetailBooking(b)}
-                    className="bento-card cursor-pointer rounded-2xl p-4 transition hover:-translate-y-0.5 active:scale-[0.99]"
+                    className="club-card club-lift w-full rounded-2xl p-4 text-left"
                   >
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        <p className="text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
                           {b.customerName}
                         </p>
-                        <p className="text-xs text-slate-500">
-                          {b.courtName} • {b.date} • {b.startTime}–{b.endTime} ({b.durationHours} jam)
+                        <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                          {b.courtName} · {b.date} · {b.startTime}-{b.endTime} ({b.durationHours} jam)
                         </p>
                       </div>
                       <StatusBadge status={b.status} />
                     </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800">
-                      <span className="font-mono-num text-slate-500">
-                        {b.invoiceNo} • {pay.methodSummaryLabel}
+                    <div className="mt-3 flex items-center justify-between border-t border-[#DED7CA] pt-2.5 text-xs dark:border-[#2D3832]">
+                      <span className="font-mono-num text-[#4E5650] dark:text-[#B2BCB5]">
+                        {b.invoiceNo} · {pay.methodSummaryLabel}
                       </span>
-                      <span className="font-mono-num font-bold text-slate-900 dark:text-white">
+                      <span className="font-mono-num font-bold text-[#181C19] dark:text-[#F4F0E8]">
                         {formatRupiah(b.grandTotal)}
                         {pay.remaining > 0 && (
-                          <span className="ml-1.5 text-amber-600">
+                          <span className="ml-1.5 text-[#B83B0B] dark:text-[#FDBA74]">
                             (Sisa {formatRupiah(pay.remaining)})
                           </span>
                         )}
                       </span>
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}

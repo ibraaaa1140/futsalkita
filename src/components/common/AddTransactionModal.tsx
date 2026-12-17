@@ -134,7 +134,7 @@ export function AddTransactionModal({
             placeholder="Contoh: 150000"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg font-extrabold text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className="club-input w-full rounded-xl px-4 py-3 text-lg font-extrabold"
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {QUICK_AMOUNTS.map((val) => (

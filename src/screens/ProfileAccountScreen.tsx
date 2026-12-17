@@ -48,65 +48,75 @@ export function ProfileAccountScreen() {
   }, [isPelanggan, currentUser, customers, bookings]);
 
   return (
-    <div className="animate-fade-up space-y-4 px-4 pt-safe pb-6 lg:px-0 lg:pt-0 lg:pb-8">
-      <div className="relative overflow-hidden rounded-[28px] bg-slate-950 p-5 text-white shadow-xl">
+    <div className="club-reveal space-y-4 px-4 pt-safe pb-6 lg:px-0 lg:pt-0 lg:pb-8">
+      <div className="relative overflow-hidden rounded-2xl border border-[#DED7CA] bg-[#141A17] p-5 text-white dark:border-[#2D3832]">
         <img
           src={getHeroImage(venue)}
-          alt={venue.name}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          alt={`Lapangan ${venue.name}`}
+          width={1280}
+          height={360}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950/85 via-emerald-950/75 to-slate-950/90" />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0E1511]/95 via-[#0E1511]/80 to-[#0E1511]/70"
+          aria-hidden="true"
+        />
         <div className="relative flex items-center gap-3.5">
-          <div className="glass-pill flex h-14 w-14 items-center justify-center rounded-2xl text-emerald-300">
-            {isKasir ? <WalletCards className="h-7 w-7" /> : <User className="h-7 w-7" />}
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-[#19201C]/85 text-[#FDBA74]">
+            {isKasir ? (
+              <WalletCards className="h-7 w-7" aria-hidden="true" />
+            ) : (
+              <User className="h-7 w-7" aria-hidden="true" />
+            )}
           </div>
           <div>
-            <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
-              <ShieldCheck className="h-3 w-3" />
-              {isKasir ? 'Kasir / Staff Lapangan' : 'Akun Pelanggan'}
-            </span>
-            <h1 className="mt-1 text-xl font-extrabold">{currentUser?.name}</h1>
-            <p className="text-xs text-slate-300">
-              @{currentUser?.username} • {currentUser?.phone || '-'}
+            <p className="inline-flex items-center gap-1 text-xs font-bold text-[#FDBA74]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {isKasir ? 'Kasir / Petugas Lapangan' : 'Akun Pelanggan'}
+            </p>
+            <h1 className="font-display mt-0.5 text-xl font-extrabold">{currentUser?.name}</h1>
+            <p className="text-xs text-[#D3DDD6]">
+              @{currentUser?.username} · {currentUser?.phone || '-'}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Ringkasan Shift untuk Kasir */}
       {kasirShiftSummary && (
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-          <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-            Rekap Penerimaan Shift Hari Ini
+        <div className="club-card rounded-2xl p-4">
+          <h2 className="font-display text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+            Rekap penerimaan shift hari ini
           </h2>
-          <p className="text-xs text-slate-500">
-            Ringkasan uang masuk harian untuk serah terima kasir ke Owner
+          <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+            Ringkasan uang masuk harian untuk serah terima kasir ke Owner.
           </p>
-          <div className="mt-3 rounded-xl bg-emerald-50 p-3.5 dark:bg-emerald-500/15">
-            <p className="text-xs text-emerald-700 dark:text-emerald-300">Total Penerimaan Masuk</p>
-            <p className="text-2xl font-black text-emerald-800 dark:text-emerald-200">
+          <div className="mt-3 rounded-xl bg-[#E6F0EA] p-3.5 dark:bg-[#1F7A44]/20">
+            <p className="text-xs font-semibold text-[#14532D] dark:text-[#6EE7B7]">
+              Total penerimaan masuk
+            </p>
+            <p className="font-mono-num text-2xl font-bold text-[#14532D] dark:text-[#6EE7B7]">
               {formatRupiah(kasirShiftSummary.total)}
             </p>
-            <p className="mt-0.5 text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+            <p className="mt-0.5 text-xs text-[#4E5650] dark:text-[#B2BCB5]">
               {kasirShiftSummary.sessions} sesi jadwal aktif hari ini
             </p>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
-              <p className="text-[10px] text-slate-500">Tunai (Laci)</p>
-              <p className="mt-0.5 font-extrabold text-slate-900 dark:text-white">
+            <div className="club-well rounded-xl p-2.5">
+              <p className="text-[11px] text-[#4E5650] dark:text-[#B2BCB5]">Tunai</p>
+              <p className="font-mono-num mt-0.5 font-bold text-[#181C19] dark:text-[#F4F0E8]">
                 {formatRupiah(kasirShiftSummary.tunai)}
               </p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
-              <p className="text-[10px] text-slate-500">QRIS</p>
-              <p className="mt-0.5 font-extrabold text-slate-900 dark:text-white">
+            <div className="club-well rounded-xl p-2.5">
+              <p className="text-[11px] text-[#4E5650] dark:text-[#B2BCB5]">QRIS</p>
+              <p className="font-mono-num mt-0.5 font-bold text-[#181C19] dark:text-[#F4F0E8]">
                 {formatRupiah(kasirShiftSummary.qris)}
               </p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
-              <p className="text-[10px] text-slate-500">Transfer</p>
-              <p className="mt-0.5 font-extrabold text-slate-900 dark:text-white">
+            <div className="club-well rounded-xl p-2.5">
+              <p className="text-[11px] text-[#4E5650] dark:text-[#B2BCB5]">Transfer</p>
+              <p className="font-mono-num mt-0.5 font-bold text-[#181C19] dark:text-[#F4F0E8]">
                 {formatRupiah(kasirShiftSummary.transfer)}
               </p>
             </div>
@@ -114,31 +124,32 @@ export function ProfileAccountScreen() {
         </div>
       )}
 
-      {/* Ringkasan Member untuk Pelanggan */}
       {customerProfileInfo && (
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <div className="club-card rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              Status Keanggotaan
+            <h2 className="font-display text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              Status keanggotaan
             </h2>
             <span
-              className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+              className={`rounded-md px-2.5 py-1 text-xs font-bold ${
                 customerProfileInfo.isMember
-                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                  ? 'bg-[#FDEADF] text-[#9A3109] dark:bg-[#C2410C]/20 dark:text-[#FDBA74]'
+                  : 'bg-[#EDE7DC] text-[#4E5650] dark:bg-[#232C27] dark:text-[#B2BCB5]'
               }`}
             >
-              {customerProfileInfo.isMember ? '★ Member Resmi' : 'Pelanggan Reguler'}
+              {customerProfileInfo.isMember ? 'Member Resmi' : 'Pelanggan Reguler'}
             </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-              <p className="text-[11px] text-slate-500">Total Main</p>
-              <p className="text-lg font-black text-emerald-600">{customerProfileInfo.totalVisits} sesi</p>
+            <div className="club-well rounded-xl p-3">
+              <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">Total main</p>
+              <p className="font-mono-num text-lg font-bold text-[#14532D] dark:text-[#6EE7B7]">
+                {customerProfileInfo.totalVisits} sesi
+              </p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-              <p className="text-[11px] text-slate-500">Total Transaksi</p>
-              <p className="text-lg font-black text-slate-900 dark:text-white">
+            <div className="club-well rounded-xl p-3">
+              <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">Total transaksi</p>
+              <p className="font-mono-num text-lg font-bold text-[#181C19] dark:text-[#F4F0E8]">
                 {formatRupiah(customerProfileInfo.totalSpend)}
               </p>
             </div>
@@ -146,50 +157,50 @@ export function ProfileAccountScreen() {
         </div>
       )}
 
-      {/* Info Venue */}
-      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-        <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
-          <Building2 className="h-4 w-4" />
+      <div className="club-card rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#14532D] dark:text-[#6EE7B7]">
+          <Building2 className="h-4 w-4" aria-hidden="true" />
           Informasi Lapangan
         </div>
-        <p className="mt-1.5 text-sm font-extrabold text-slate-900 dark:text-white">{venue.name}</p>
-        <p className="text-xs text-slate-500">{venue.address}</p>
-        <p className="mt-1 text-xs text-slate-500">
-          Jam Buka: {String(venue.openHour).padStart(2, '0')}:00 –{' '}
-          {String(venue.closeHour).padStart(2, '0')}:00 WIB • WA: {venue.phone}
+        <p className="font-display mt-1.5 text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+          {venue.name}
+        </p>
+        <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">{venue.address}</p>
+        <p className="mt-1 text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+          Jam buka: {String(venue.openHour).padStart(2, '0')}:00 -{' '}
+          {String(venue.closeHour).padStart(2, '0')} WIB · WA: {venue.phone || '-'}
         </p>
       </div>
 
-      {/* Preferensi & Logout */}
       <div className="space-y-2.5">
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3.5 text-sm font-bold text-slate-800 shadow-sm ring-1 ring-slate-200 active:scale-[0.99] dark:bg-slate-900 dark:text-white dark:ring-slate-800"
+          className="club-card flex min-h-[50px] w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold text-[#181C19] transition hover:bg-[#EDE7DC] dark:text-[#F4F0E8] dark:hover:bg-[#232C27]"
         >
           <span className="flex items-center gap-2.5">
             {venue.theme === 'dark' ? (
-              <Sun className="h-5 w-5 text-amber-400" />
+              <Sun className="h-5 w-5 text-[#FDBA74]" aria-hidden="true" />
             ) : (
-              <Moon className="h-5 w-5 text-slate-600" />
+              <Moon className="h-5 w-5 text-[#4E5650]" aria-hidden="true" />
             )}
             Mode Tampilan ({venue.theme === 'dark' ? 'Gelap' : 'Terang'})
           </span>
-          <span className="text-xs text-emerald-600">Ganti</span>
+          <span className="text-xs font-bold text-[#14532D] dark:text-[#6EE7B7]">Ganti</span>
         </button>
 
         <button
           type="button"
           onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-600 py-3.5 text-sm font-extrabold text-white shadow active:scale-95"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#9F1239] text-sm font-extrabold text-white transition hover:bg-[#881337]"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-4 w-4" aria-hidden="true" />
           Keluar / Ganti Akun
         </button>
       </div>
 
-      <p className="pt-2 text-center text-xs font-semibold text-slate-400">
-        © 2026 by IbraDev • {venue.name}
+      <p className="pt-2 text-center text-xs font-medium text-[#4E5650] dark:text-[#B2BCB5]">
+        © 2026 by IbraDev · {venue.name}
       </p>
     </div>
   );

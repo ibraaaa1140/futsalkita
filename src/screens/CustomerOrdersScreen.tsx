@@ -36,14 +36,16 @@ export function CustomerOrdersScreen() {
   }, [myBookings, filter]);
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
-        <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Pesanan Saya</h1>
-        <p className="text-xs text-slate-500">
-          Riwayat booking &amp; pembayaran QRIS di {venue.name}
+    <div className="club-reveal space-y-4 pb-6 lg:pb-8">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
+        <h1 className="font-display text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+          Pesanan Saya
+        </h1>
+        <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+          Riwayat booking dan pembayaran QRIS di {venue.name}
         </p>
 
-        <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-[#EDE7DC] p-1 dark:bg-[#232C27]">
           {(
             [
               { id: 'active', label: 'Aktif' },
@@ -55,10 +57,11 @@ export function CustomerOrdersScreen() {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`rounded-lg py-1.5 text-xs font-bold ${
+              aria-pressed={filter === tab.id}
+              className={`min-h-[40px] rounded-lg text-xs font-bold transition ${
                 filter === tab.id
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                  : 'text-[#4E5650] dark:text-[#B2BCB5]'
               }`}
             >
               {tab.label}
@@ -69,15 +72,18 @@ export function CustomerOrdersScreen() {
 
       <div className="space-y-3 px-4 lg:px-0">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
-            <CalendarCheck2 className="mx-auto h-9 w-9 text-slate-300" />
-            <p className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+          <div className="club-card rounded-2xl border-dashed p-8 text-center">
+            <CalendarCheck2 className="mx-auto h-8 w-8 text-[#4E5650] opacity-60" aria-hidden="true" />
+            <p className="mt-2 text-sm font-bold text-[#181C19] dark:text-[#F4F0E8]">
               Belum ada pesanan di daftar ini
+            </p>
+            <p className="mt-1 text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+              Pilih tanggal dan jam bermain yang tersedia di kalender lapangan.
             </p>
             <button
               type="button"
               onClick={() => setActiveTab('jadwal')}
-              className="mt-3 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white"
+              className="club-btn-accent mt-3.5 min-h-[44px] rounded-xl px-5 text-xs font-bold"
             >
               Cari Jadwal Kosong
             </button>
@@ -86,71 +92,67 @@ export function CustomerOrdersScreen() {
           filtered.map((b) => {
             const rem = getBookingPaymentSummary(b).remaining;
             return (
-              <div
-                key={b.id}
-                onClick={() => setDetailBooking(b)}
-                className="cursor-pointer rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:ring-emerald-400 dark:bg-slate-900 dark:ring-slate-800"
-              >
-                <div className="flex items-start justify-between">
+              <article key={b.id} className="club-card rounded-2xl p-4">
+                <button
+                  type="button"
+                  onClick={() => setDetailBooking(b)}
+                  className="flex w-full items-start justify-between gap-2 text-left"
+                >
                   <div>
-                    <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-xs font-bold text-[#14532D] dark:text-[#6EE7B7]">
                       {formatTanggalLengkap(b.date)}
                     </p>
-                    <h3 className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
-                      {b.courtName} • {b.startTime}–{b.endTime} ({b.durationHours} jam)
-                    </h3>
-                    <p className="text-[11px] text-slate-500">{b.invoiceNo}</p>
+                    <h2 className="font-display mt-0.5 text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                      {b.courtName} · {b.startTime}-{b.endTime} ({b.durationHours} jam)
+                    </h2>
+                    <p className="font-mono-num text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                      {b.invoiceNo}
+                    </p>
                   </div>
                   <StatusBadge status={b.status} />
-                </div>
+                </button>
 
                 {b.qrisPendingVerification && (
-                  <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
-                    <Clock className="h-3.5 w-3.5" />
+                  <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#FDEADF] px-3 py-2 text-xs font-bold text-[#9A3109] dark:bg-[#C2410C]/20 dark:text-[#FDBA74]">
+                    <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Pembayaran QRIS ({formatRupiah(b.qrisPendingAmount || rem)}) menunggu verifikasi kasir
                   </div>
                 )}
 
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#DED7CA] pt-3 dark:border-[#2D3832]">
                   <div className="text-xs">
-                    <span className="text-slate-500">Total: </span>
-                    <span className="font-extrabold text-slate-900 dark:text-white">
+                    <span className="text-[#4E5650] dark:text-[#B2BCB5]">Total: </span>
+                    <span className="font-mono-num font-bold text-[#181C19] dark:text-[#F4F0E8]">
                       {formatRupiah(b.grandTotal)}
                     </span>
                     {rem > 0 && b.status !== 'cancelled' && (
-                      <span className="ml-1.5 font-bold text-amber-600">
+                      <span className="ml-1.5 font-bold text-[#B83B0B] dark:text-[#FDBA74]">
                         (Sisa {formatRupiah(rem)})
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-2">
                     {rem > 0 && b.status !== 'cancelled' && !b.qrisPendingVerification && (
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPayQris({ booking: b, amount: rem });
-                        }}
-                        className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow active:scale-95"
+                        onClick={() => setPayQris({ booking: b, amount: rem })}
+                        className="club-btn-accent flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold"
                       >
-                        <QrCode className="h-3.5 w-3.5" />
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                         Bayar QRIS
                       </button>
                     )}
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDetailBooking(b);
-                      }}
-                      className="flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      onClick={() => setDetailBooking(b)}
+                      className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#EDE7DC] px-3.5 text-xs font-bold text-[#181C19] hover:bg-[#DED7CA] dark:bg-[#232C27] dark:text-[#F4F0E8]"
                     >
-                      <Receipt className="h-3.5 w-3.5" />
+                      <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                       Detail
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })
         )}

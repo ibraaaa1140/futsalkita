@@ -71,7 +71,7 @@ export const db = new FutsalKitaDB();
 export const DEFAULT_VENUE: VenueProfile = {
   id: 'default',
   name: 'FutsalKita',
-  tagline: 'Arena Futsal Modern — Booking Lapangan & Pembayaran QRIS Otomatis',
+  tagline: 'Booking jadwal lapangan futsal, kasir kantin, dan pembayaran QRIS langsung dari satu portal.',
   address: 'Alamat Lapangan Futsal Anda',
   phone: '',
   openHour: 7,

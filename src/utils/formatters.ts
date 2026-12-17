@@ -122,3 +122,25 @@ export function formatClock(seconds: number): string {
   const s = safe % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
+
+export function getTimeGreeting(now = new Date()): string {
+  const hour = now.getHours();
+  if (hour >= 4 && hour < 11) return 'Selamat pagi';
+  if (hour >= 11 && hour < 15) return 'Selamat siang';
+  if (hour >= 15 && hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
+}
+
+export function getVenueLiveStatus(
+  openHour: number,
+  closeHour: number,
+  now = new Date()
+): { isOpen: boolean; label: string; detail: string } {
+  const hour = now.getHours();
+  const openStr = `${String(openHour).padStart(2, '0')}:00`;
+  const closeStr = `${String(closeHour).padStart(2, '0')}:00`;
+  const isOpen = hour >= openHour && hour < closeHour;
+  return isOpen
+    ? { isOpen: true, label: 'Buka sekarang', detail: `Tutup pukul ${closeStr} WIB` }
+    : { isOpen: false, label: 'Sedang tutup', detail: `Buka kembali ${openStr} WIB` };
+}

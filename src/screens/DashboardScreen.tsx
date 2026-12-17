@@ -20,6 +20,7 @@ import {
   formatRupiahCompact,
   formatTanggalLengkap,
   getCurrentTimeStr,
+  getTimeGreeting,
   getTodayDateStr,
   timeToMinutes,
 } from '../utils/formatters';
@@ -48,6 +49,7 @@ export function DashboardScreen() {
 
   const today = getTodayDateStr();
   const nowMinutes = timeToMinutes(getCurrentTimeStr());
+  const greeting = useMemo(() => getTimeGreeting(), []);
 
   const [showNewBooking, setShowNewBooking] = useState(false);
   const [quickCourtId, setQuickCourtId] = useState<string | undefined>(undefined);
@@ -111,135 +113,190 @@ export function DashboardScreen() {
   }, [activeCourts, todayBookings, nowMinutes, courtTimers]);
 
   return (
-    <div className="animate-fade-up space-y-5 pb-6 lg:pb-8">
-      {/* Cinematic Futsal Arena Hero — Kasir Shift */}
-      <div className="relative overflow-hidden rounded-b-[2rem] bg-slate-950 px-5 pt-safe pb-6 text-white shadow-xl lg:rounded-[28px]">
+    <div className="club-reveal space-y-6 pb-6 lg:pb-8">
+      {/* Warm Shift Header */}
+      <header className="relative overflow-hidden border-b border-[#DED7CA] bg-[#141A17] px-4 pt-safe pb-5 text-white dark:border-[#2D3832] lg:rounded-2xl lg:border lg:px-6 lg:py-6">
         <img
           src={getHeroImage(venue)}
-          alt={venue.name}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          alt={`Arena ${venue.name}`}
+          width={1280}
+          height={420}
+          fetchPriority="high"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/60 to-slate-950/92" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-emerald-950/75 via-transparent to-teal-900/30" />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0E1511]/95 via-[#0E1511]/82 to-[#0E1511]/70"
+          aria-hidden="true"
+        />
 
         <div className="relative flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <img
               src={getVenueLogo(venue.logoDataUrl)}
               alt={`Logo ${venue.name}`}
-              className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-lg ring-2 ring-emerald-400/50"
+              width={48}
+              height={48}
+              className="h-12 w-12 shrink-0 rounded-xl border border-white/25 object-cover"
             />
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-200">
-                  <WalletCards className="h-3 w-3 text-sky-300" />
-                  Operasional Kasir
-                </span>
-                <span className="text-[11px] font-medium text-slate-300">
-                  {formatTanggalLengkap(today)}
-                </span>
-              </div>
-              <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-white">
-                {venue.name}
-              </h1>
-              <p className="truncate text-xs text-slate-300">
-                Petugas Shift: <b className="text-emerald-300">{currentUser?.name}</b>
+              <p className="flex items-center gap-1.5 text-xs font-bold text-[#FDBA74]">
+                <WalletCards className="h-3.5 w-3.5" aria-hidden="true" />
+                {greeting}, petugas shift {currentUser?.name}
               </p>
+              <h1 className="font-display mt-0.5 text-lg font-extrabold leading-tight text-white sm:text-2xl">
+                Meja Kasir {venue.name}
+              </h1>
+              <p className="mt-0.5 text-xs text-[#D3DDD6]">{formatTanggalLengkap(today)}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Ganti tema"
-            className="glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white transition hover:bg-white/20 active:scale-95"
+            aria-label={venue.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-[#19201C]/85 text-white transition hover:bg-[#232C27]"
           >
             {venue.theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-amber-300" />
+              <Sun className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
             ) : (
-              <Moon className="h-4 w-4" />
+              <Moon className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
+      </header>
 
-        {/* Penerimaan Shift Kasir */}
-        <div className="relative mt-5 rounded-2xl border border-white/15 bg-slate-950/55 p-4 backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-300/90">
-                Penerimaan Kasir Hari Ini
-              </p>
-              <p className="font-mono-num mt-0.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                {formatRupiah(todayStats.income)}
-              </p>
+      <div className="space-y-6 px-4 lg:px-0">
+        {/* Shift Cash Summary + Primary Shift Actions */}
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="club-card-elevated rounded-2xl p-5 lg:col-span-7">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-[#14532D] dark:text-[#6EE7B7]">
+                  Penerimaan shift hari ini
+                </p>
+                <p className="font-mono-num mt-1 text-3xl font-bold text-[#181C19] dark:text-[#F4F0E8]">
+                  {formatRupiah(todayStats.income)}
+                </p>
+              </div>
+              <span className="rounded-md bg-[#E6F0EA] px-2.5 py-1 text-xs font-bold text-[#14532D] dark:bg-[#1F7A44]/25 dark:text-[#6EE7B7]">
+                {todayBookings.length} sesi hari ini
+              </span>
             </div>
-            <span className="rounded-xl border border-emerald-400/30 bg-emerald-500/20 px-3 py-1.5 text-xs font-extrabold text-emerald-200">
-              {todayBookings.length} Sesi Aktif
-            </span>
+
+            <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-[#DED7CA] pt-4 dark:border-[#2D3832]">
+              <div>
+                <p className="text-[11px] font-semibold text-[#4E5650] dark:text-[#B2BCB5]">
+                  Tunai di laci
+                </p>
+                <p className="font-mono-num mt-1 text-sm font-bold text-[#181C19] dark:text-[#F4F0E8]">
+                  {formatRupiahCompact(todayStats.tunai)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-[#4E5650] dark:text-[#B2BCB5]">
+                  QRIS masuk
+                </p>
+                <p className="font-mono-num mt-1 text-sm font-bold text-[#14532D] dark:text-[#6EE7B7]">
+                  {formatRupiahCompact(todayStats.qris)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-[#4E5650] dark:text-[#B2BCB5]">
+                  Sisa DP
+                </p>
+                <p className="font-mono-num mt-1 text-sm font-bold text-[#B83B0B] dark:text-[#FDBA74]">
+                  {formatRupiahCompact(todayStats.unpaidDp)}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-3">
-            <div className="rounded-xl bg-white/[0.06] px-2.5 py-2">
-              <p className="text-[10px] font-semibold text-slate-300">Tunai Laci</p>
-              <p className="font-mono-num mt-0.5 text-xs font-extrabold text-white">
-                {formatRupiahCompact(todayStats.tunai)}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white/[0.06] px-2.5 py-2">
-              <p className="text-[10px] font-semibold text-slate-300">QRIS Masuk</p>
-              <p className="font-mono-num mt-0.5 text-xs font-extrabold text-emerald-300">
-                {formatRupiahCompact(todayStats.qris)}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white/[0.06] px-2.5 py-2">
-              <p className="text-[10px] font-semibold text-slate-300">Sisa DP</p>
-              <p className="font-mono-num mt-0.5 text-xs font-extrabold text-amber-300">
-                {formatRupiahCompact(todayStats.unpaidDp)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+          <div className="grid grid-cols-2 gap-2.5 lg:col-span-5">
+            <button
+              type="button"
+              onClick={() => {
+                setQuickCourtId(undefined);
+                setShowNewBooking(true);
+              }}
+              className="club-btn-accent flex min-h-[72px] flex-col items-start justify-between rounded-2xl p-4 text-left"
+            >
+              <CalendarPlus className="h-5 w-5" aria-hidden="true" />
+              <span className="text-xs font-extrabold">+ Booking Baru</span>
+            </button>
 
-      <div className="space-y-5 px-4 lg:px-0">
-        {/* Alert Verifikasi QRIS Pelanggan */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('kasir')}
+              className="club-card club-lift flex min-h-[72px] flex-col items-start justify-between rounded-2xl p-4 text-left"
+            >
+              <ShoppingBag className="h-5 w-5 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />
+              <span className="text-xs font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Kasir Kantin
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowExpense(true)}
+              className="club-card club-lift flex min-h-[72px] flex-col items-start justify-between rounded-2xl p-4 text-left"
+            >
+              <Receipt className="h-5 w-5 text-[#9F1239] dark:text-[#FDA4AF]" aria-hidden="true" />
+              <span className="text-xs font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Catat Pengeluaran
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('timer')}
+              className="club-card club-lift flex min-h-[72px] flex-col items-start justify-between rounded-2xl p-4 text-left"
+            >
+              <Timer className="h-5 w-5 text-[#B83B0B] dark:text-[#FB923C]" aria-hidden="true" />
+              <span className="text-xs font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Timer Lapangan
+              </span>
+            </button>
+          </div>
+        </section>
+
+        {/* Verifikasi QRIS Pelanggan */}
         {pendingQrisBookings.length > 0 && (
-          <section className="rounded-3xl border border-sky-300/80 bg-sky-50/90 p-4 shadow-sm dark:border-sky-500/30 dark:bg-sky-500/10">
-            <div className="mb-2.5 flex items-center gap-2 text-xs font-extrabold text-sky-900 dark:text-sky-200">
-              <ShieldAlert className="h-4 w-4 text-sky-600" />
-              Verifikasi Pembayaran QRIS Pelanggan ({pendingQrisBookings.length})
-            </div>
-            <div className="space-y-2">
+          <section className="rounded-2xl border border-[#F6C8AE] bg-[#FDEADF] p-4 dark:border-[#C2410C]/40 dark:bg-[#C2410C]/15">
+            <h2 className="mb-3 flex items-center gap-2 text-xs font-extrabold text-[#9A3109] dark:text-[#FDBA74]">
+              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+              Menunggu verifikasi QRIS pelanggan ({pendingQrisBookings.length})
+            </h2>
+            <div className="space-y-2.5">
               {pendingQrisBookings.map((b) => {
                 const amt = b.qrisPendingAmount || getBookingPaymentSummary(b).remaining;
                 return (
                   <div
                     key={b.id}
-                    className="flex flex-col justify-between gap-2.5 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-sky-200/80 dark:bg-slate-900 dark:ring-sky-500/25 sm:flex-row sm:items-center"
+                    className="club-card flex flex-col justify-between gap-3 rounded-xl p-3.5 sm:flex-row sm:items-center"
                   >
                     <div>
-                      <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                        {b.customerName} •{' '}
-                        <span className="font-mono-num text-emerald-600 dark:text-emerald-400">
+                      <p className="text-xs font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                        {b.customerName} ·{' '}
+                        <span className="font-mono-num text-[#14532D] dark:text-[#6EE7B7]">
                           {formatRupiah(amt)}
                         </span>
                       </p>
-                      <p className="text-[11px] text-slate-500">
-                        {b.courtName} • {b.date} ({b.startTime}–{b.endTime}) • {b.invoiceNo}
+                      <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                        {b.courtName} · {b.date} ({b.startTime}-{b.endTime}) · {b.invoiceNo}
                       </p>
                     </div>
-                    <div className="flex gap-1.5">
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => verifyBookingQrisPayment(b.id, true)}
-                        className="flex-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm active:scale-95 sm:flex-none"
+                        className="club-btn-primary min-h-[40px] flex-1 rounded-xl px-4 text-xs font-bold sm:flex-none"
                       >
-                        ✓ Terima QRIS
+                        Terima QRIS
                       </button>
                       <button
                         type="button"
                         onClick={() => verifyBookingQrisPayment(b.id, false)}
-                        className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 active:scale-95 dark:bg-rose-500/15"
+                        className="min-h-[40px] rounded-xl border border-[#F4C2BE] bg-[#FCE8E6] px-3.5 text-xs font-bold text-[#9F1239] dark:border-[#9F1239]/40 dark:bg-[#9F1239]/20 dark:text-[#FDA4AF]"
                       >
                         Tolak
                       </button>
@@ -251,141 +308,87 @@ export function DashboardScreen() {
           </section>
         )}
 
-        {/* Quick Actions Kasir */}
-        <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setQuickCourtId(undefined);
-              setShowNewBooking(true);
-            }}
-            className="bento-card flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:-translate-y-0.5 active:scale-95"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25">
-              <CalendarPlus className="h-5 w-5" />
-            </div>
-            <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-              + Booking
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('kasir')}
-            className="bento-card flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:-translate-y-0.5 active:scale-95"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
-            <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-              Kasir POS
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowExpense(true)}
-            className="bento-card flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:-translate-y-0.5 active:scale-95"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25">
-              <Receipt className="h-5 w-5" />
-            </div>
-            <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-              + Keluar
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('timer')}
-            className="bento-card flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:-translate-y-0.5 active:scale-95"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/25">
-              <Timer className="h-5 w-5" />
-            </div>
-            <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-              Timer Main
-            </span>
-          </button>
-        </div>
-
         {/* Status Lapangan Live */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Status Lapangan Live
+            <h2 className="font-display text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              Status lapangan sekarang
             </h2>
-            <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
-              {todayBookings.length} sesi hari ini
+            <span className="text-xs font-semibold text-[#4E5650] dark:text-[#B2BCB5]">
+              {todayBookings.length} jadwal hari ini
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {courtStatuses.map(({ court, playingNow, nextUpcoming, totalToday, timer }) => (
-              <div
-                key={court.id}
-                className="bento-card group overflow-hidden rounded-3xl transition hover:-translate-y-0.5"
-              >
-                <div className="relative h-28 overflow-hidden">
+              <div key={court.id} className="club-card overflow-hidden rounded-2xl">
+                <div className="relative aspect-[16/8] overflow-hidden bg-[#141A17]">
                   <img
                     src={getCourtImage(court)}
-                    alt={court.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    alt={`Foto ${court.name}`}
+                    width={960}
+                    height={480}
+                    className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#0B100D]/90 via-[#0B100D]/30 to-transparent"
+                    aria-hidden="true"
+                  />
                   <div className="absolute right-3 top-3 flex gap-1.5">
                     {timer?.running && (
-                      <span className="font-mono-num inline-flex items-center gap-1 rounded-full bg-slate-950/85 px-2.5 py-1 text-[10px] font-extrabold text-emerald-300 ring-1 ring-emerald-400/40">
-                        <Timer className="h-3 w-3" />
+                      <span className="font-mono-num inline-flex items-center gap-1 rounded-md bg-[#181C19]/90 px-2 py-1 text-[11px] font-bold text-[#FDBA74]">
+                        <Timer className="h-3 w-3" aria-hidden="true" />
                         {formatClock(timer.remainingSeconds)}
                       </span>
                     )}
                     {playingNow ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500 px-2.5 py-1 text-[10px] font-extrabold text-white shadow-lg">
-                        <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
-                        SEDANG MAIN
+                      <span className="rounded-md bg-[#B83B0B] px-2.5 py-1 text-[11px] font-bold text-white">
+                        Sedang Main
                       </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-400 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 shadow-lg">
-                        TERSEDIA
+                      <span className="rounded-md bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#14532D]">
+                        Tersedia
                       </span>
                     )}
                   </div>
-                  <div className="absolute bottom-2.5 left-3.5 right-3.5">
-                    <h3 className="text-base font-extrabold text-white">{court.name}</h3>
-                    <p className="text-[11px] font-medium text-emerald-200/90">
-                      {court.surface} • {totalToday} jadwal hari ini
+                  <div className="absolute inset-x-4 bottom-3 text-white">
+                    <h3 className="font-display text-base font-extrabold">{court.name}</h3>
+                    <p className="text-xs text-[#D7E2DA]">
+                      {court.surface} · {totalToday} jadwal hari ini
                     </p>
                   </div>
                 </div>
 
                 <div className="p-3.5">
                   {playingNow ? (
-                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-sky-50 px-3 py-2.5 dark:bg-sky-500/10">
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-[#E6F0EA] px-3.5 py-2.5 dark:bg-[#1F7A44]/20">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                        <p className="truncate text-xs font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
                           {playingNow.customerName}
                         </p>
-                        <p className="font-mono-num text-[11px] text-slate-500">
-                          {playingNow.startTime} – {playingNow.endTime}
+                        <p className="font-mono-num text-[11px] text-[#4E5650] dark:text-[#B2BCB5]">
+                          {playingNow.startTime} - {playingNow.endTime}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => launchTimerFromBooking(playingNow)}
-                        className="flex shrink-0 items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white shadow active:scale-95"
+                        className="club-btn-primary flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold"
                       >
-                        <Timer className="h-3.5 w-3.5" />
+                        <Timer className="h-3.5 w-3.5" aria-hidden="true" />
                         Timer
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 px-3 py-2.5 dark:bg-white/[0.04]">
-                      <div className="min-w-0 text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="club-well flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
+                      <div className="min-w-0 text-xs text-[#4E5650] dark:text-[#B2BCB5]">
                         {nextUpcoming ? (
                           <p className="truncate">
-                            Next: <b className="font-mono-num">{nextUpcoming.startTime}</b> (
-                            {nextUpcoming.customerName})
+                            Berikutnya:{' '}
+                            <b className="font-mono-num text-[#181C19] dark:text-[#F4F0E8]">
+                              {nextUpcoming.startTime}
+                            </b>{' '}
+                            ({nextUpcoming.customerName})
                           </p>
                         ) : (
                           <span>Belum ada jadwal tersisa hari ini</span>
@@ -397,9 +400,9 @@ export function DashboardScreen() {
                           setQuickCourtId(court.id);
                           setShowNewBooking(true);
                         }}
-                        className="flex shrink-0 items-center gap-0.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm active:scale-95"
+                        className="club-btn-primary flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl px-3.5 text-xs font-bold"
                       >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         Pesan
                       </button>
                     </div>
@@ -410,15 +413,15 @@ export function DashboardScreen() {
           </div>
         </section>
 
-        {/* Pengingat DP Belum Lunas */}
+        {/* Belum Lunas (DP) */}
         {unpaidBookings.length > 0 && (
           <section>
-            <div className="mb-2.5 flex items-center justify-between">
-              <h2 className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Belum Lunas (DP)
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-display text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Belum lunas (DP)
               </h2>
-              <span className="font-mono-num text-xs font-extrabold text-amber-600 dark:text-amber-400">
-                {formatRupiah(todayStats.unpaidDp)}
+              <span className="font-mono-num text-xs font-bold text-[#B83B0B] dark:text-[#FDBA74]">
+                Total sisa {formatRupiah(todayStats.unpaidDp)}
               </span>
             </div>
             <div className="space-y-2.5">
@@ -427,42 +430,39 @@ export function DashboardScreen() {
                 return (
                   <div
                     key={b.id}
-                    onClick={() => setSelectedBooking(b)}
-                    className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl border border-amber-200/90 bg-amber-50/80 p-3.5 transition hover:border-amber-300 active:scale-[0.99] dark:border-amber-500/25 dark:bg-amber-500/10"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#F6C8AE] bg-[#FDEADF]/75 p-4 dark:border-[#C2410C]/40 dark:bg-[#C2410C]/15 sm:flex-row sm:items-center"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBooking(b)}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <p className="truncate text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
                         {b.customerName}
                       </p>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                        {b.courtName} • {b.date === today ? 'Hari Ini' : b.date} ({b.startTime}–
+                      <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                        {b.courtName} · {b.date === today ? 'Hari ini' : b.date} ({b.startTime}-
                         {b.endTime})
                       </p>
-                      <p className="font-mono-num mt-0.5 text-xs font-extrabold text-amber-700 dark:text-amber-300">
-                        Sisa: {formatRupiah(rem)}
+                      <p className="font-mono-num mt-1 text-xs font-bold text-[#9A3109] dark:text-[#FDBA74]">
+                        Sisa tagihan: {formatRupiah(rem)}
                       </p>
-                    </div>
-                    <div className="flex shrink-0 gap-1.5">
+                    </button>
+                    <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setQuickQris({ booking: b, amount: rem });
-                        }}
-                        className="flex items-center gap-1 rounded-xl bg-slate-900 px-2.5 py-2 text-xs font-bold text-white shadow-sm active:scale-95 dark:bg-sky-600"
+                        onClick={() => setQuickQris({ booking: b, amount: rem })}
+                        className="flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#181C19] px-3.5 text-xs font-bold text-white transition hover:bg-[#2B332E] dark:bg-[#232C27] dark:hover:bg-[#2D3832]"
                       >
-                        <QrCode className="h-3.5 w-3.5" />
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                         QRIS
                       </button>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordBookingPayment(b.id, rem, 'Tunai');
-                        }}
-                        className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm active:scale-95"
+                        onClick={() => recordBookingPayment(b.id, rem, 'Tunai')}
+                        className="club-btn-primary min-h-[42px] rounded-xl px-4 text-xs font-bold"
                       >
-                        Tunai
+                        Lunas Tunai
                       </button>
                     </div>
                   </div>
@@ -474,58 +474,67 @@ export function DashboardScreen() {
 
         {/* Daftar Jadwal Hari Ini */}
         <section>
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Jadwal Hari Ini
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              Jadwal hari ini
             </h2>
             <button
               type="button"
               onClick={() => setActiveTab('jadwal')}
-              className="text-xs font-bold text-emerald-600 dark:text-emerald-400"
+              className="min-h-[36px] text-xs font-bold text-[#14532D] underline underline-offset-4 dark:text-[#6EE7B7]"
             >
-              Lihat Semua →
+              Lihat semua jadwal
             </button>
           </div>
 
           {todayBookings.length === 0 ? (
-            <div className="bento-card rounded-3xl border-dashed p-7 text-center">
-              <Clock className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
-              <p className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200">
-                Belum ada jadwal hari ini
+            <div className="club-card rounded-2xl border-dashed p-7 text-center">
+              <Clock className="mx-auto h-7 w-7 text-[#4E5650] opacity-60" aria-hidden="true" />
+              <p className="mt-2 text-sm font-bold text-[#181C19] dark:text-[#F4F0E8]">
+                Belum ada jadwal masuk hari ini
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Ketuk tombol + Booking untuk menambahkan pesanan baru.
+              <p className="mt-1 text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                Tambahkan pesanan lapangan pertama lewat tombol di bawah.
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuickCourtId(undefined);
+                  setShowNewBooking(true);
+                }}
+                className="club-btn-accent mt-3.5 min-h-[42px] rounded-xl px-4 text-xs font-bold"
+              >
+                + Tambah Booking Baru
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {todayBookings.map((b) => (
-                <div
+                <button
                   key={b.id}
+                  type="button"
                   onClick={() => setSelectedBooking(b)}
-                  className="bento-card flex cursor-pointer items-center justify-between rounded-2xl p-3.5 transition hover:-translate-y-0.5 active:scale-[0.99]"
+                  className="club-card club-lift flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex shrink-0 flex-col items-center justify-center rounded-xl bg-emerald-500/12 px-2.5 py-2 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                      <span className="font-mono-num text-xs font-extrabold">{b.startTime}</span>
-                      <span className="font-mono-num text-[10px] font-semibold opacity-80">
-                        {b.endTime}
-                      </span>
+                    <div className="flex shrink-0 flex-col items-center justify-center rounded-xl bg-[#E6F0EA] px-2.5 py-2 text-[#14532D] dark:bg-[#1F7A44]/25 dark:text-[#6EE7B7]">
+                      <span className="font-mono-num text-xs font-bold">{b.startTime}</span>
+                      <span className="font-mono-num text-[10px] opacity-85">{b.endTime}</span>
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                      <p className="truncate text-sm font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
                         {b.customerName}
                       </p>
-                      <p className="truncate text-[11px] text-slate-500">
-                        {b.courtName} •{' '}
-                        <span className="font-mono-num font-bold text-slate-700 dark:text-slate-300">
+                      <p className="truncate text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                        {b.courtName} ·{' '}
+                        <span className="font-mono-num font-bold text-[#181C19] dark:text-[#F4F0E8]">
                           {formatRupiah(b.grandTotal)}
                         </span>
                       </p>
                     </div>
                   </div>
                   <StatusBadge status={b.status} />
-                </div>
+                </button>
               ))}
             </div>
           )}

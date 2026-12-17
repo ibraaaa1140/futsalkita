@@ -86,55 +86,58 @@ export function OwnerActivityScreen() {
   const totalMembers = customers.filter((c) => c.isMember).length;
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
+    <div className="club-reveal space-y-4 pb-6 lg:pb-8">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="flex items-center gap-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
-              <Eye className="h-5 w-5 text-emerald-600" />
+            <h1 className="font-display flex items-center gap-1.5 text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+              <Eye className="h-5 w-5 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />
               Pantau Aktivitas, Kasir &amp; Member
             </h1>
-            <p className="text-xs text-slate-500">
-              Audit trail real-time, kinerja kasir, &amp; statistik pelanggan (Mode Pantau)
+            <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+              Rekam jejak operasional, kinerja kasir, dan statistik pelanggan.
             </p>
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-[#EDE7DC] p-1 dark:bg-[#232C27]">
           <button
             type="button"
             onClick={() => setSubTab('logs')}
-            className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold ${
+            aria-pressed={subTab === 'logs'}
+            className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg text-xs font-bold transition ${
               subTab === 'logs'
-                ? 'bg-emerald-600 text-white shadow'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                : 'text-[#4E5650] dark:text-[#B2BCB5]'
             }`}
           >
-            <Activity className="h-3.5 w-3.5" />
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
             Log ({activityLogs.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab('kasir')}
-            className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold ${
+            aria-pressed={subTab === 'kasir'}
+            className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg text-xs font-bold transition ${
               subTab === 'kasir'
-                ? 'bg-emerald-600 text-white shadow'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                : 'text-[#4E5650] dark:text-[#B2BCB5]'
             }`}
           >
-            <WalletCards className="h-3.5 w-3.5" />
+            <WalletCards className="h-3.5 w-3.5" aria-hidden="true" />
             Kasir ({kasirStats.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab('member')}
-            className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold ${
+            aria-pressed={subTab === 'member'}
+            className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg text-xs font-bold transition ${
               subTab === 'member'
-                ? 'bg-emerald-600 text-white shadow'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                : 'text-[#4E5650] dark:text-[#B2BCB5]'
             }`}
           >
-            <Users className="h-3.5 w-3.5" />
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
             Member ({totalMembers})
           </button>
         </div>
@@ -174,13 +177,13 @@ export function OwnerActivityScreen() {
             </div>
 
             {filteredLogs.length === 0 ? (
-              <div className="bento-card rounded-3xl p-8 text-center text-xs text-slate-500">
+              <div className="club-card rounded-3xl p-8 text-center text-xs text-slate-500">
                 Belum ada log aktivitas yang tercatat.
               </div>
             ) : (
               <div className="space-y-2">
                 {filteredLogs.map((log) => (
-                  <div key={log.id} className="bento-card rounded-2xl p-3.5 text-xs">
+                  <div key={log.id} className="club-card rounded-2xl p-3.5 text-xs">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className="inline-block rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
@@ -208,7 +211,7 @@ export function OwnerActivityScreen() {
         {subTab === 'kasir' && (
           <div className="space-y-3">
             {kasirStats.length === 0 ? (
-              <div className="bento-card rounded-3xl p-8 text-center text-xs text-slate-500">
+              <div className="club-card rounded-3xl p-8 text-center text-xs text-slate-500">
                 <WalletCards className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
                 <p className="font-bold text-slate-700 dark:text-slate-200">
                   Belum ada akun Kasir terdaftar
@@ -226,7 +229,7 @@ export function OwnerActivityScreen() {
               </div>
             ) : (
               kasirStats.map((item) => (
-                <div key={item.user.id} className="bento-card rounded-3xl p-4">
+                <div key={item.user.id} className="club-card rounded-3xl p-4">
                   <div className="flex items-start justify-between">
                     <div>
                       <div className="flex items-center gap-2">
@@ -330,7 +333,7 @@ export function OwnerActivityScreen() {
             </div>
 
             {filteredCustomers.length === 0 ? (
-              <div className="bento-card rounded-3xl p-8 text-center text-xs text-slate-500">
+              <div className="club-card rounded-3xl p-8 text-center text-xs text-slate-500">
                 <Users className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
                 Belum ada data pelanggan atau member.
               </div>
@@ -342,7 +345,7 @@ export function OwnerActivityScreen() {
                   lastDate: '-',
                 };
                 return (
-                  <div key={c.id} className="bento-card rounded-2xl p-4">
+                  <div key={c.id} className="club-card rounded-2xl p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">

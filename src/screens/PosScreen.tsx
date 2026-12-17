@@ -85,27 +85,27 @@ export function PosScreen() {
   };
 
   return (
-    <div className="animate-fade-up space-y-4 pb-6 lg:pb-8">
-      <div className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 pt-safe pb-3 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/85 lg:rounded-3xl lg:border">
-        <div className="flex items-center justify-between">
+    <div className="club-reveal space-y-4 pb-6 lg:pb-8">
+      <div className="club-header sticky top-0 z-20 border-b px-4 pt-safe pb-3 lg:rounded-2xl lg:border">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <h1 className="font-display text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
               Kasir Kantin &amp; Perlengkapan
             </h1>
-            <p className="text-xs text-slate-500">
-              {venue.name} • Penjualan cepat dengan QRIS Dinamis &amp; potong stok otomatis
+            <p className="text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+              {venue.name} · Penjualan cepat dengan QRIS dinamis dan potong stok otomatis
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowExpense(true)}
-              className="flex items-center gap-1 rounded-xl bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-600 active:scale-95 dark:bg-rose-500/15 dark:text-rose-300"
+              className="flex min-h-[40px] items-center gap-1 rounded-xl border border-[#F4C2BE] bg-[#FCE8E6] px-3 text-xs font-bold text-[#9F1239] dark:border-[#9F1239]/40 dark:bg-[#9F1239]/20 dark:text-[#FDA4AF]"
             >
-              <Receipt className="h-3.5 w-3.5" />
+              <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
               + Keluar
             </button>
-            <span className="rounded-xl bg-amber-100 px-3 py-2 text-xs font-extrabold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            <span className="font-mono-num rounded-xl bg-[#FDEADF] px-3 py-2 text-xs font-bold text-[#9A3109] dark:bg-[#C2410C]/20 dark:text-[#FDBA74]">
               {formatRupiah(todayKantinTx.reduce((s, t) => s + t.amount, 0))}
             </span>
           </div>
@@ -117,10 +117,11 @@ export function PosScreen() {
               key={cat}
               type="button"
               onClick={() => setCatFilter(cat)}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+              aria-pressed={catFilter === cat}
+              className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-bold transition ${
                 catFilter === cat
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                  ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                  : 'bg-[#EDE7DC] text-[#4E5650] dark:bg-[#232C27] dark:text-[#B2BCB5]'
               }`}
             >
               {cat}
@@ -196,7 +197,7 @@ export function PosScreen() {
 
         {/* Keranjang & Checkout */}
         <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+          <div className="club-card rounded-2xl p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
                 <ShoppingBag className="h-4 w-4 text-emerald-600" />
@@ -276,7 +277,7 @@ export function PosScreen() {
                 type="button"
                 disabled={cart.length === 0}
                 onClick={handleCheckout}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow active:scale-95 disabled:opacity-50"
+                className="club-btn-accent flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:opacity-50"
               >
                 {method === 'QRIS' ? (
                   <QrCode className="h-4 w-4" />
@@ -292,7 +293,7 @@ export function PosScreen() {
 
           {/* Penjualan Kantin Hari Ini */}
           {todayKantinTx.length > 0 && (
-            <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+            <div className="club-card rounded-2xl p-4">
               <p className="mb-2 text-xs font-extrabold text-slate-700 dark:text-slate-200">
                 Transaksi Kantin Hari Ini ({todayKantinTx.length})
               </p>

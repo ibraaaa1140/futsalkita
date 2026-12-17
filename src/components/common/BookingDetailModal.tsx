@@ -580,7 +580,7 @@ export function BookingDetailModal({ booking: initialBooking, onClose }: Booking
             )}
           </div>
 
-          {/* Tambah Kantin / Perlengkapan (Kasir Saja — dengan pilih metode Tunai/QRIS/Transfer terpisah!) */}
+          {/* Tambah Kantin / Perlengkapan (Kasir saja, dengan pilihan metode Tunai/QRIS/Transfer terpisah) */}
           {canOperate && booking.status !== 'cancelled' && (
             <div className="rounded-2xl border border-slate-200 p-3.5 dark:border-slate-800">
               <button

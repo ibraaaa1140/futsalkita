@@ -1,20 +1,14 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight,
-  CalendarCheck,
   CalendarDays,
   Clock,
   Eye,
   EyeOff,
-  FileSpreadsheet,
   Lock,
   LogIn,
   MapPin,
   Moon,
-  QrCode,
-  Sparkles,
   Sun,
-  Timer,
   UserPlus,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -25,7 +19,9 @@ import {
   formatRupiahCompact,
   formatTanggalLengkap,
   getDayShort,
+  getTimeGreeting,
   getTodayDateStr,
+  getVenueLiveStatus,
   parseDateStr,
 } from '../utils/formatters';
 import {
@@ -65,13 +61,28 @@ export function LoginScreen() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Public court schedule viewer modal (sebelum login)
-  const [previewCourt, setPreviewCourt] = useState<Court | null>(null);
-  const [previewDate, setPreviewDate] = useState(getTodayDateStr());
-  const loginCardRef = useRef<HTMLDivElement | null>(null);
-
   const today = getTodayDateStr();
+  const [boardDate, setBoardDate] = useState(today);
+  const [previewCourt, setPreviewCourt] = useState<Court | null>(null);
+  const [previewDate, setPreviewDate] = useState(today);
+  const loginCardRef = useRef<HTMLDivElement | null>(null);
+  const usernameInputRef = useRef<HTMLInputElement | null>(null);
+
   const activeCourts = useMemo(() => courts.filter((c) => c.active), [courts]);
+  const liveStatus = useMemo(
+    () => getVenueLiveStatus(venue.openHour, venue.closeHour),
+    [venue.openHour, venue.closeHour]
+  );
+  const greeting = useMemo(() => getTimeGreeting(), []);
+
+  const quickBoardDates = useMemo(
+    () => [
+      { date: today, label: 'Hari ini' },
+      { date: addDays(today, 1), label: 'Besok' },
+      { date: addDays(today, 2), label: getDayShort(addDays(today, 2)) },
+    ],
+    [today]
+  );
 
   const previewDates = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(today, i)),
@@ -84,33 +95,64 @@ export function LoginScreen() {
     return arr;
   }, [venue.openHour, venue.closeHour]);
 
-  const courtPreviews = useMemo(
+  const courtBoardItems = useMemo(
     () =>
-      activeCourts.map((c) => ({
-        court: c,
-        freeCount: getAvailableHourlySlots(
+      activeCourts.map((c) => {
+        const freeSlotsToday = getAvailableHourlySlots(
           bookings,
           c.id,
           today,
           venue.openHour,
           venue.closeHour,
           true
-        ).length,
-      })),
-    [activeCourts, bookings, today, venue.openHour, venue.closeHour]
+        );
+
+        const upcomingBoardSlots = previewHours
+          .map((h) => {
+            const start = `${String(h).padStart(2, '0')}:00`;
+            const end = `${String(h + 1).padStart(2, '0')}:00`;
+            const past = isSlotInPast(boardDate, start);
+            const conflict = findBookingConflict(bookings, c.id, boardDate, start, end);
+            const price = calculateCourtPrice(c, boardDate, start, 1).total;
+            return { start, end, past, booked: Boolean(conflict), price };
+          })
+          .filter((s) => !s.past)
+          .slice(0, 6);
+
+        const freeCountOnBoardDate = getAvailableHourlySlots(
+          bookings,
+          c.id,
+          boardDate,
+          venue.openHour,
+          venue.closeHour,
+          true
+        ).length;
+
+        return {
+          court: c,
+          freeToday: freeSlotsToday.length,
+          freeOnBoardDate: freeCountOnBoardDate,
+          upcomingBoardSlots,
+        };
+      }),
+    [activeCourts, bookings, today, boardDate, previewHours, venue.openHour, venue.closeHour]
   );
 
   const totalFreeSlotsToday = useMemo(
-    () => courtPreviews.reduce((sum, item) => sum + item.freeCount, 0),
-    [courtPreviews]
+    () => courtBoardItems.reduce((sum, item) => sum + item.freeToday, 0),
+    [courtBoardItems]
   );
 
   const handleRequestBookFromPublic = (court: Court, date: string, startTime: string) => {
     setPendingPublicSlot({ courtId: court.id, date, startTime });
     setPreviewCourt(null);
-    showToast(`Silakan Login atau Daftar Pelanggan untuk booking ${court.name} (${startTime}).`, 'info');
+    showToast(
+      `Silakan masuk atau daftar pelanggan untuk memesan ${court.name} pukul ${startTime}.`,
+      'info'
+    );
     setTimeout(() => {
       loginCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      usernameInputRef.current?.focus();
     }, 120);
   };
 
@@ -120,7 +162,7 @@ export function LoginScreen() {
     setLoading(true);
     const res = await login(username, password);
     setLoading(false);
-    if (!res.ok) setError(res.error || 'Login gagal.');
+    if (!res.ok) setError(res.error || 'Username atau kata sandi tidak cocok.');
   };
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
@@ -134,330 +176,263 @@ export function LoginScreen() {
       password: regPassword,
     });
     setLoading(false);
-    if (!res.ok) setError(res.error || 'Pendaftaran gagal.');
+    if (!res.ok) setError(res.error || 'Pendaftaran gagal. Periksa kembali data Anda.');
   };
 
   const venueLogoSrc = getVenueLogo(venue.logoDataUrl);
+  const heroSrc = getHeroImage(venue);
 
   return (
-    <div
-      className={`relative min-h-dvh w-full overflow-x-clip transition-colors duration-300 ${
-        isDark ? 'bg-slate-950 text-white' : 'bg-emerald-950 text-slate-900'
-      }`}
-    >
-      {/* Full-Bleed Futsal Arena Background Photo + Adaptive Light/Dark Subtle Gradient */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <img
-          src={getHeroImage(venue)}
-          alt={`Lapangan ${venue.name}`}
-          className="h-full w-full scale-[1.02] object-cover object-center"
-        />
-        {isDark ? (
-          <>
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/55 to-slate-950/95" />
-            <div className="absolute inset-0 bg-gradient-to-tr from-emerald-950/70 via-transparent to-teal-900/35" />
-          </>
-        ) : (
-          <>
-            {/* Light Mode: gradasi lebih cerah & segar agar foto lapangan tetap jelas sekaligus responsif terhadap mode Terang */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-emerald-950/30 to-slate-950/70" />
-            <div className="absolute inset-0 bg-gradient-to-tr from-emerald-900/45 via-transparent to-white/40" />
-          </>
-        )}
-      </div>
+    <div className="min-h-dvh w-full overflow-x-clip bg-[#F6F3EC] text-[#181C19] transition-colors duration-200 dark:bg-[#111613] dark:text-[#F4F0E8]">
+      <a href="#main-content" className="skip-link">
+        Langsung ke konten utama
+      </a>
 
-      {/* Foreground Content */}
-      <div className="relative z-10 flex min-h-dvh flex-col">
-        {/* Adaptive Glass Header Navbar */}
-        <header
-          className={`sticky top-0 z-30 border-b backdrop-blur-xl transition-colors ${
-            isDark
-              ? 'border-white/10 bg-slate-950/55 text-white'
-              : 'border-slate-900/10 bg-white/80 text-slate-900 shadow-sm'
-          }`}
-        >
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <img
-                src={venueLogoSrc}
-                alt={`Logo ${venue.name}`}
-                className="h-10 w-10 shrink-0 rounded-2xl object-cover shadow-md ring-2 ring-emerald-400/50"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold tracking-tight sm:text-base">
-                  {venue.name}
-                </p>
-                <p
-                  className={`flex items-center gap-1.5 text-[10px] font-bold ${
-                    isDark ? 'text-emerald-300' : 'text-emerald-700'
+      {/* Top Warm Editorial Header */}
+      <header className="sticky top-0 z-30 border-b border-[#DED7CA] bg-[#FFFDF8] dark:border-[#2D3832] dark:bg-[#19201C]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src={venueLogoSrc}
+              alt={`Logo ${venue.name}`}
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-xl border border-[#DED7CA] object-cover dark:border-[#2D3832]"
+            />
+            <div className="min-w-0">
+              <p className="font-display truncate text-base font-extrabold leading-tight text-[#181C19] dark:text-[#F4F0E8]">
+                {venue.name}
+              </p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[#4E5650] dark:text-[#B2BCB5]">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${
+                    liveStatus.isOpen ? 'bg-[#14532D] dark:bg-[#4ADE80]' : 'bg-[#B83B0B] dark:bg-[#FB923C]'
                   }`}
-                >
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                  Buka {String(venue.openHour).padStart(2, '0')}:00 –{' '}
-                  {String(venue.closeHour).padStart(2, '0')}:00 WIB
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span
-                className={`hidden items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold sm:inline-flex ${
-                  isDark
-                    ? 'border border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                    : 'border border-emerald-600/25 bg-emerald-50 text-emerald-800'
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
-                {totalFreeSlotsToday} Slot Tersedia Hari Ini
-              </span>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Ganti tema terang dan gelap"
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition active:scale-95 ${
-                  isDark
-                    ? 'border border-white/15 bg-white/10 text-amber-300 hover:bg-white/20'
-                    : 'border border-slate-300 bg-white text-slate-800 shadow-sm hover:bg-slate-50'
-                }`}
-              >
-                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-slate-700" />}
-                <span className="hidden sm:inline">{isDark ? 'Terang' : 'Gelap'}</span>
-              </button>
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {liveStatus.label} · {liveStatus.detail}
+                </span>
+              </p>
             </div>
           </div>
-        </header>
 
-        {/* Main Hero Split */}
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-10">
-          <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
-            {/* Left Venue Showcase Column */}
-            <div className="animate-fade-up space-y-5 lg:col-span-7">
-              <div
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold tracking-wide backdrop-blur-md ${
-                  isDark
-                    ? 'border border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                    : 'border border-white/60 bg-white/85 text-emerald-800 shadow-md'
-                }`}
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                PORTAL RESMI BOOKING &amp; QRIS DINAMIS
+          <nav aria-label="Navigasi cepat portal" className="flex items-center gap-2">
+            <a
+              href="#jadwal-lapangan"
+              className="hidden min-h-[44px] items-center gap-2 rounded-xl border border-[#DED7CA] bg-[#F6F3EC] px-3.5 text-xs font-bold text-[#14532D] transition hover:border-[#14532D] hover:bg-[#E6F0EA] dark:border-[#2D3832] dark:bg-[#232C27] dark:text-[#6EE7B7] dark:hover:border-[#6EE7B7] sm:inline-flex"
+            >
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              <span>{totalFreeSlotsToday} slot kosong hari ini</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Ganti ke tampilan terang' : 'Ganti ke tampilan gelap'}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border border-[#DED7CA] bg-[#FFFDF8] px-3 text-xs font-bold text-[#181C19] transition hover:bg-[#EDE7DC] active:scale-[0.98] dark:border-[#2D3832] dark:bg-[#232C27] dark:text-[#F4F0E8] dark:hover:bg-[#2D3832]"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#4E5650]" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{isDark ? 'Terang' : 'Gelap'}</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        {/* SECTION 1: Editorial Hero Split (Asymmetric 7/5) */}
+        <section className="py-6 sm:py-10 lg:py-12">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+            {/* Left Showcase: Framed Arena Photo + Real Human Greeting */}
+            <div className="club-reveal space-y-4 lg:col-span-7">
+              <div className="relative overflow-hidden rounded-2xl border border-[#DED7CA] bg-[#141A17] dark:border-[#2D3832]">
+                <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
+                  <img
+                    src={heroSrc}
+                    alt={`Suasana lapangan ${venue.name}`}
+                    width={1280}
+                    height={720}
+                    fetchPriority="high"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  {/* Scrim gradient specifically for WCAG AA legibility of white copy over photography */}
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-[#0B100D]/95 via-[#0B100D]/55 to-[#0B100D]/20"
+                    aria-hidden="true"
+                  />
+
+                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+                    <p className="text-xs font-bold text-[#FDBA74] sm:text-sm">
+                      {greeting}, selamat datang di {venue.name}
+                    </p>
+                    <h1 className="font-display mt-1.5 max-w-xl text-2xl font-extrabold leading-[1.12] text-white sm:text-4xl">
+                      Cek jadwal lapangan real-time, pesan langsung tanpa antre.
+                    </h1>
+                    <p className="mt-2.5 max-w-lg text-xs leading-relaxed text-[#E7ECE8] sm:text-sm">
+                      {venue.tagline}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div
-                className={`rounded-3xl p-4 sm:p-5 backdrop-blur-md ${
-                  isDark
-                    ? 'bg-slate-950/35 border border-white/10'
-                    : 'bg-slate-950/45 border border-white/20 shadow-lg'
-                }`}
-              >
-                <h1 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
-                  Main Lebih Praktis di{' '}
-                  <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400 bg-clip-text text-transparent">
-                    {venue.name}
-                  </span>
-                </h1>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-100 sm:text-base">
-                  {venue.tagline}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                  <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-white">
-                    <MapPin className="h-3.5 w-3.5 text-emerald-300" />
+              {/* Grounded Venue Info Strip (flat, readable, zero nested boxes) */}
+              <div className="flex flex-col gap-2.5 border-y border-[#DED7CA] py-3.5 text-xs text-[#4E5650] dark:border-[#2D3832] dark:text-[#B2BCB5] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#181C19] dark:text-[#F4F0E8]">
+                    <MapPin className="h-4 w-4 shrink-0 text-[#B83B0B] dark:text-[#FB923C]" aria-hidden="true" />
                     {venue.address}
                   </span>
-                  <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-white">
-                    <Clock className="h-3.5 w-3.5 text-emerald-300" />
-                    {activeCourts.length} Lapangan Aktif
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-4 w-4 shrink-0 text-[#14532D] dark:text-[#6EE7B7]" aria-hidden="true" />
+                    <span className="font-mono-num font-semibold text-[#181C19] dark:text-[#F4F0E8]">
+                      {String(venue.openHour).padStart(2, '0')}:00 - {String(venue.closeHour).padStart(2, '0')}:00 WIB
+                    </span>
                   </span>
                 </div>
-              </div>
-
-              {/* Clickable Court Cards — Ketuk Foto untuk Melihat Jadwal Sebelum Login! */}
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/60 px-3 py-1 text-[11px] font-bold text-emerald-200 backdrop-blur">
-                    <CalendarDays className="h-3.5 w-3.5 text-emerald-300" />
-                    Ketuk foto lapangan untuk cek jadwal tersedia
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {courtPreviews.map(({ court, freeCount }) => (
-                    <button
-                      key={court.id}
-                      type="button"
-                      onClick={() => {
-                        setPreviewDate(today);
-                        setPreviewCourt(court);
-                      }}
-                      className={`group relative overflow-hidden rounded-2xl text-left shadow-xl backdrop-blur-md transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] ${
-                        isDark
-                          ? 'border border-white/15 bg-slate-900/80 hover:border-emerald-400/60'
-                          : 'border border-white/70 bg-white/92 hover:border-emerald-500'
-                      }`}
-                    >
-                      <div className="relative h-28 overflow-hidden sm:h-36">
-                        <img
-                          src={getCourtImage(court)}
-                          alt={court.name}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
-                        <span className="absolute right-2 top-2 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950 shadow">
-                          {freeCount} slot
-                        </span>
-                        <div className="absolute bottom-2 left-2.5 right-2.5">
-                          <p className="truncate text-xs font-extrabold text-white sm:text-sm">
-                            {court.name}
-                          </p>
-                          <p className="text-[10px] text-emerald-200">{court.surface}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between px-3 py-2 text-[11px]">
-                        <span className={`font-bold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                          Lihat Jadwal →
-                        </span>
-                        <span
-                          className={`font-mono-num font-extrabold ${
-                            isDark ? 'text-white' : 'text-slate-900'
-                          }`}
-                        >
-                          {formatRupiahCompact(court.regularPrice)}/j
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                <a
+                  href="#jadwal-lapangan"
+                  className="inline-flex min-h-[36px] items-center font-bold text-[#14532D] underline decoration-[#14532D]/40 underline-offset-4 transition hover:text-[#B83B0B] dark:text-[#6EE7B7] dark:decoration-[#6EE7B7]/40 dark:hover:text-[#FDBA74]"
+                >
+                  Lihat {activeCourts.length} lapangan &amp; jam kosong
+                </a>
               </div>
             </div>
 
-            {/* Right Column: Adaptive Light / Dark Glass Login Card */}
-            <div
-              ref={loginCardRef}
-              className="animate-fade-up lg:col-span-5"
-              style={{ animationDelay: '70ms' }}
-            >
-              <div
-                className={`rounded-[28px] p-5 shadow-2xl backdrop-blur-2xl transition-colors sm:p-6 ${
-                  isDark
-                    ? 'border border-white/15 bg-slate-900/80 text-white'
-                    : 'border border-white/80 bg-white/92 text-slate-900'
-                }`}
-              >
+            {/* Right Column: Tactile Clubhouse Login / Register Card */}
+            <div ref={loginCardRef} className="club-reveal-delay-1 lg:col-span-5">
+              <div className="club-card-elevated rounded-2xl p-5 sm:p-6">
+                <div className="mb-4">
+                  <h2 className="font-display text-lg font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                    {mode === 'login' ? 'Masuk ke portal arena' : 'Buat akun pelanggan baru'}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#4E5650] dark:text-[#B2BCB5]">
+                    {mode === 'login'
+                      ? 'Untuk pelanggan, kasir shift, dan owner lapangan.'
+                      : 'Daftar sekali agar lebih cepat pesan jadwal dan cek riwayat main.'}
+                  </p>
+                </div>
+
                 {pendingPublicSlot && (
-                  <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-200">
+                  <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[#C1DBC9] bg-[#E6F0EA] px-3.5 py-2.5 text-xs font-semibold text-[#14532D] dark:border-[#1F7A44]/40 dark:bg-[#1F7A44]/20 dark:text-[#6EE7B7]">
                     <span>
-                      Login / Daftar untuk booking jam <b>{pendingPublicSlot.startTime}</b> ({pendingPublicSlot.date})
+                      Siap memesan jam <b className="font-mono-num">{pendingPublicSlot.startTime}</b> ({pendingPublicSlot.date}) setelah masuk.
                     </span>
                     <button
                       type="button"
                       onClick={() => setPendingPublicSlot(null)}
-                      className="text-[10px] underline"
+                      className="min-h-[36px] shrink-0 px-2 font-bold underline"
                     >
                       Batal
                     </button>
                   </div>
                 )}
 
-                {/* Segmented Pill Toggle */}
+                {/* Accessible ARIA Tablist */}
                 <div
-                  className={`mb-5 grid grid-cols-2 gap-1.5 rounded-2xl p-1 ${
-                    isDark ? 'border border-white/10 bg-white/[0.06]' : 'bg-slate-100'
-                  }`}
+                  role="tablist"
+                  aria-label="Pilih masuk atau daftar akun"
+                  className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-[#EDE7DC] p-1 dark:bg-[#232C27]"
                 >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={mode === 'login'}
                     onClick={() => {
                       setMode('login');
                       setError('');
                     }}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition ${
+                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
                       mode === 'login'
-                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md'
-                        : isDark
-                        ? 'text-slate-300 hover:text-white'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#FFFDF8] text-[#181C19] shadow-sm dark:bg-[#19201C] dark:text-[#F4F0E8]'
+                        : 'text-[#4E5650] hover:text-[#181C19] dark:text-[#B2BCB5] dark:hover:text-[#F4F0E8]'
                     }`}
                   >
-                    <LogIn className="h-3.5 w-3.5" />
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
                     Masuk Akun
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={mode === 'register'}
                     onClick={() => {
                       setMode('register');
                       setError('');
                     }}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition ${
+                    className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
                       mode === 'register'
-                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md'
-                        : isDark
-                        ? 'text-slate-300 hover:text-white'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#FFFDF8] text-[#181C19] shadow-sm dark:bg-[#19201C] dark:text-[#F4F0E8]'
+                        : 'text-[#4E5650] hover:text-[#181C19] dark:text-[#B2BCB5] dark:hover:text-[#F4F0E8]'
                     }`}
                   >
-                    <UserPlus className="h-3.5 w-3.5" />
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
                     Daftar Baru
                   </button>
                 </div>
 
                 {error && (
-                  <div className="mb-4 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-200">
+                  <div
+                    role="alert"
+                    className="mb-4 rounded-xl border border-[#F4C2BE] bg-[#FCE8E6] px-3.5 py-2.5 text-xs font-semibold text-[#9F1239] dark:border-[#9F1239]/40 dark:bg-[#9F1239]/20 dark:text-[#FDA4AF]"
+                  >
                     {error}
                   </div>
                 )}
 
                 {mode === 'login' ? (
-                  <form onSubmit={handleLoginSubmit} className="space-y-3.5">
+                  <form onSubmit={handleLoginSubmit} className="space-y-4">
                     <div>
                       <label
-                        className={`mb-1.5 block text-[11px] font-bold uppercase tracking-wider ${
-                          isDark ? 'text-slate-300' : 'text-slate-600'
-                        }`}
+                        htmlFor="login-username"
+                        className="mb-1.5 block text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]"
                       >
-                        Username / No. WhatsApp
+                        Username atau Nomor WhatsApp
                       </label>
                       <input
+                        ref={usernameInputRef}
+                        id="login-username"
                         type="text"
+                        autoComplete="username"
                         required
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        placeholder="Username atau No. WhatsApp"
-                        className={`w-full rounded-xl border px-4 py-3 text-sm transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 ${
-                          isDark
-                            ? 'border-white/15 bg-white/[0.08] text-white placeholder:text-slate-400'
-                            : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400'
-                        }`}
+                        placeholder="Masukkan username atau nomor WA"
+                        className="club-input min-h-[46px] w-full rounded-xl px-3.5 py-2.5 text-sm"
                       />
                     </div>
 
                     <div>
                       <label
-                        className={`mb-1.5 block text-[11px] font-bold uppercase tracking-wider ${
-                          isDark ? 'text-slate-300' : 'text-slate-600'
-                        }`}
+                        htmlFor="login-password"
+                        className="mb-1.5 block text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]"
                       >
-                        Password
+                        Kata Sandi
                       </label>
                       <div className="relative">
                         <input
+                          id="login-password"
                           type={showPass ? 'text' : 'password'}
+                          autoComplete="current-password"
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Masukkan kata sandi"
-                          className={`w-full rounded-xl border py-3 pl-4 pr-11 text-sm transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 ${
-                            isDark
-                              ? 'border-white/15 bg-white/[0.08] text-white placeholder:text-slate-400'
-                              : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400'
-                          }`}
+                          className="club-input min-h-[46px] w-full rounded-xl py-2.5 pl-3.5 pr-12 text-sm"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPass((v) => !v)}
-                          aria-label="Lihat password"
-                          className="absolute right-3.5 top-3 text-slate-400 hover:text-emerald-500"
+                          aria-label={showPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                          className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-lg text-[#4E5650] hover:bg-[#EDE7DC] hover:text-[#181C19] dark:text-[#B2BCB5] dark:hover:bg-[#232C27] dark:hover:text-[#F4F0E8]"
                         >
-                          {showPass ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                          {showPass ? (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -465,125 +440,120 @@ export function LoginScreen() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 py-3.5 text-sm font-extrabold text-white shadow-[0_10px_28px_rgba(16,185,129,0.35)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+                      className="club-btn-accent flex min-h-[48px] w-full items-center justify-center rounded-xl px-4 text-sm font-bold disabled:opacity-50"
                     >
-                      {loading ? 'Memeriksa...' : `Masuk ke ${venue.name}`}
-                      <ArrowRight className="h-4 w-4" />
+                      {loading ? 'Memeriksa akun...' : `Masuk ke ${venue.name}`}
                     </button>
                   </form>
                 ) : (
-                  <form onSubmit={handleRegisterSubmit} className="space-y-3">
+                  <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                        Nama Lengkap / Nama Tim
+                      <label
+                        htmlFor="reg-name"
+                        className="mb-1.5 block text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]"
+                      >
+                        Nama Lengkap atau Nama Tim
                       </label>
                       <input
+                        id="reg-name"
                         type="text"
                         required
                         value={regName}
                         onChange={(e) => setRegName(e.target.value)}
-                        placeholder="Nama lengkap atau nama tim"
-                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none ${
-                          isDark
-                            ? 'border-white/15 bg-white/[0.08] text-white'
-                            : 'border-slate-300 bg-white text-slate-900'
-                        }`}
+                        placeholder="Nama Anda atau nama tim futsal"
+                        className="club-input min-h-[44px] w-full rounded-xl px-3.5 py-2.5 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                      <label
+                        htmlFor="reg-phone"
+                        className="mb-1.5 block text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]"
+                      >
                         Nomor WhatsApp
                       </label>
                       <input
+                        id="reg-phone"
                         type="tel"
                         required
                         value={regPhone}
                         onChange={(e) => setRegPhone(e.target.value)}
                         placeholder="08xxxxxxxxxx"
-                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none ${
-                          isDark
-                            ? 'border-white/15 bg-white/[0.08] text-white'
-                            : 'border-slate-300 bg-white text-slate-900'
-                        }`}
+                        className="club-input min-h-[44px] w-full rounded-xl px-3.5 py-2.5 text-sm"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                        <label
+                          htmlFor="reg-username"
+                          className="mb-1.5 block text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]"
+                        >
                           Username
                         </label>
                         <input
+                          id="reg-username"
                           type="text"
                           required
                           value={regUsername}
                           onChange={(e) => setRegUsername(e.target.value)}
                           placeholder="username_anda"
-                          className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none ${
-                            isDark
-                              ? 'border-white/15 bg-white/[0.08] text-white'
-                              : 'border-slate-300 bg-white text-slate-900'
-                          }`}
+                          className="club-input min-h-[44px] w-full rounded-xl px-3.5 py-2.5 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                          Password
+                        <label
+                          htmlFor="reg-password"
+                          className="mb-1.5 block text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]"
+                        >
+                          Kata Sandi
                         </label>
                         <input
+                          id="reg-password"
                           type="password"
                           required
                           minLength={4}
                           value={regPassword}
                           onChange={(e) => setRegPassword(e.target.value)}
-                          placeholder="Min. 4 huruf"
-                          className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none ${
-                            isDark
-                              ? 'border-white/15 bg-white/[0.08] text-white'
-                              : 'border-slate-300 bg-white text-slate-900'
-                          }`}
+                          placeholder="Minimal 4 karakter"
+                          className="club-input min-h-[44px] w-full rounded-xl px-3.5 py-2.5 text-sm"
                         />
                       </div>
                     </div>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3.5 text-sm font-extrabold text-white shadow-lg active:scale-[0.98]"
+                      className="club-btn-accent flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold disabled:opacity-50"
                     >
-                      <UserPlus className="h-4 w-4" />
-                      Daftar &amp; Mulai Booking
+                      <UserPlus className="h-4 w-4" aria-hidden="true" />
+                      {loading ? 'Mendaftarkan...' : 'Daftar & Mulai Booking'}
                     </button>
                   </form>
                 )}
 
-                <div
-                  className={`mt-5 border-t pt-3.5 text-center text-[11px] ${
-                    isDark ? 'border-white/10 text-slate-400' : 'border-slate-200 text-slate-500'
-                  }`}
-                >
+                <div className="mt-5 border-t border-[#DED7CA] pt-3.5 text-center text-xs text-[#4E5650] dark:border-[#2D3832] dark:text-[#B2BCB5]">
                   {mode === 'login' ? (
                     <p>
-                      Belum memiliki akun pelanggan?{' '}
+                      Belum punya akun pelanggan?{' '}
                       <button
                         type="button"
                         onClick={() => {
                           setMode('register');
                           setError('');
                         }}
-                        className="font-bold text-emerald-500 hover:underline"
+                        className="font-bold text-[#14532D] underline underline-offset-4 hover:text-[#B83B0B] dark:text-[#6EE7B7] dark:hover:text-[#FDBA74]"
                       >
-                        Daftar Baru
+                        Daftar sekarang
                       </button>
                     </p>
                   ) : (
                     <p>
-                      Sudah memiliki akun?{' '}
+                      Sudah punya akun?{' '}
                       <button
                         type="button"
                         onClick={() => {
                           setMode('login');
                           setError('');
                         }}
-                        className="font-bold text-emerald-500 hover:underline"
+                        className="font-bold text-[#14532D] underline underline-offset-4 hover:text-[#B83B0B] dark:text-[#6EE7B7] dark:hover:text-[#FDBA74]"
                       >
                         Masuk di sini
                       </button>
@@ -593,104 +563,258 @@ export function LoginScreen() {
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Modern Feature Strip */}
-          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:mt-12 lg:grid-cols-4">
-            {[
-              {
-                icon: CalendarCheck,
-                title: 'Anti-Bentrok',
-                desc: 'Jadwal real-time & kunci member rutin',
-              },
-              {
-                icon: QrCode,
-                title: 'QRIS Dinamis',
-                desc: 'Nominal pas otomatis saat discan',
-              },
-              {
-                icon: Timer,
-                title: 'Timer & Alarm',
-                desc: 'Hitung waktu bermain + alarm waktu habis',
-              },
-              {
-                icon: FileSpreadsheet,
-                title: 'Pantau Owner',
-                desc: 'Laporan laba-rugi, audit kasir & PDF/Excel',
-              },
-            ].map((f) => {
-              const Icon = f.icon;
-              return (
-                <div
-                  key={f.title}
-                  className={`flex items-start gap-2.5 rounded-2xl p-3 backdrop-blur-md ${
-                    isDark
-                      ? 'border border-white/10 bg-slate-950/60 text-white'
-                      : 'border border-white/70 bg-white/85 text-slate-900 shadow-sm'
-                  }`}
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold">{f.title}</p>
-                    <p
-                      className={`mt-0.5 text-[10px] leading-snug ${
-                        isDark ? 'text-slate-300' : 'text-slate-600'
-                      }`}
-                    >
-                      {f.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </main>
-
-        {/* Footer */}
-        <footer
-          className={`border-t py-3.5 text-center text-[11px] font-semibold backdrop-blur-md ${
-            isDark
-              ? 'border-white/10 bg-slate-950/65 text-slate-400'
-              : 'border-slate-900/10 bg-white/80 text-slate-600'
-          }`}
+        {/* SECTION 2: Interactive Matchday Court Board (Asymmetric Rhythm Shift) */}
+        <section
+          id="jadwal-lapangan"
+          className="club-reveal-delay-2 border-t border-[#DED7CA] py-8 dark:border-[#2D3832] sm:py-12"
         >
-          © 2026 by IbraDev • {venue.name}
-        </footer>
-      </div>
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold text-[#181C19] dark:text-[#F4F0E8] sm:text-3xl">
+                Papan jadwal lapangan
+              </h2>
+              <p className="mt-1 text-sm text-[#4E5650] dark:text-[#B2BCB5]">
+                {formatTanggalLengkap(boardDate)} · Ketuk jam yang tersedia atau foto lapangan untuk melihat jadwal lengkap.
+              </p>
+            </div>
 
-      {/* Modal Pratinjau Jadwal Lapangan Sebelum Login */}
+            {/* Interactive Day Switcher */}
+            <div
+              role="group"
+              aria-label="Pilih tanggal papan jadwal"
+              className="inline-flex self-start rounded-xl border border-[#DED7CA] bg-[#FFFDF8] p-1 dark:border-[#2D3832] dark:bg-[#19201C]"
+            >
+              {quickBoardDates.map((d) => {
+                const active = d.date === boardDate;
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    onClick={() => setBoardDate(d.date)}
+                    aria-pressed={active}
+                    className={`min-h-[40px] rounded-lg px-3.5 text-xs font-bold transition ${
+                      active
+                        ? 'bg-[#14532D] text-white dark:bg-[#1F7A44]'
+                        : 'text-[#4E5650] hover:text-[#181C19] dark:text-[#B2BCB5] dark:hover:text-[#F4F0E8]'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {courtBoardItems.length === 0 ? (
+            <div className="club-card rounded-2xl p-8 text-center text-sm text-[#4E5650] dark:text-[#B2BCB5]">
+              Belum ada lapangan aktif yang ditampilkan. Owner dapat menambah atau mengaktifkan lapangan di menu Kelola.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {courtBoardItems.map(({ court, freeOnBoardDate, upcomingBoardSlots }) => (
+                <article
+                  key={court.id}
+                  className="club-card club-lift flex flex-col overflow-hidden rounded-2xl"
+                >
+                  {/* Clickable Court Photo opens full 7-day schedule */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewDate(boardDate);
+                      setPreviewCourt(court);
+                    }}
+                    className="group relative block aspect-[16/9] w-full overflow-hidden bg-[#141A17] text-left"
+                  >
+                    <img
+                      src={getCourtImage(court)}
+                      alt={`Foto ${court.name} lantai ${court.surface}`}
+                      width={960}
+                      height={540}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    />
+                    <div
+                      className="absolute inset-0 bg-gradient-to-t from-[#0B100D]/90 via-[#0B100D]/25 to-transparent"
+                      aria-hidden="true"
+                    />
+                    <span className="absolute right-3 top-3 rounded-md bg-[#FFFDF8] px-2.5 py-1 text-xs font-bold text-[#14532D] shadow-sm dark:bg-[#19201C] dark:text-[#6EE7B7]">
+                      {freeOnBoardDate} jam kosong
+                    </span>
+                    <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 text-white">
+                      <div>
+                        <h3 className="font-display text-xl font-extrabold leading-tight">
+                          {court.name}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-[#D7E2DA]">Lantai {court.surface}</p>
+                      </div>
+                      <span className="rounded-md bg-[#181C19]/80 px-2.5 py-1 font-mono-num text-xs font-bold text-white">
+                        Mulai {formatRupiahCompact(court.regularPrice)}/jam
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Court Details + Live Quick-Pick Time Slots */}
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DED7CA] pb-3 text-xs dark:border-[#2D3832]">
+                        <span className="text-[#4E5650] dark:text-[#B2BCB5]">
+                          Siang:{' '}
+                          <b className="font-mono-num text-[#181C19] dark:text-[#F4F0E8]">
+                            {formatRupiah(court.regularPrice)}/jam
+                          </b>
+                        </span>
+                        <span className="text-[#4E5650] dark:text-[#B2BCB5]">
+                          Malam ({String(court.primeStartHour).padStart(2, '0')}:00+):{' '}
+                          <b className="font-mono-num text-[#14532D] dark:text-[#6EE7B7]">
+                            {formatRupiah(court.primePrice)}/jam
+                          </b>
+                        </span>
+                      </div>
+
+                      <div className="mt-3.5">
+                        <p className="mb-2 text-xs font-bold text-[#4E5650] dark:text-[#B2BCB5]">
+                          Slot terdekat ({boardDate === today ? 'hari ini' : formatTanggalLengkap(boardDate)}):
+                        </p>
+                        {upcomingBoardSlots.length === 0 ? (
+                          <p className="rounded-xl bg-[#EDE7DC] px-3 py-2.5 text-xs text-[#4E5650] dark:bg-[#232C27] dark:text-[#B2BCB5]">
+                            Seluruh jam operasional hari ini sudah lewat. Pilih tab Besok untuk melihat slot berikutnya.
+                          </p>
+                        ) : (
+                          <div className="grid grid-cols-3 gap-2">
+                            {upcomingBoardSlots.map((slot) =>
+                              slot.booked ? (
+                                <span
+                                  key={slot.start}
+                                  className="flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-[#DED7CA] bg-[#EDE7DC] px-2 py-1.5 text-center text-[#4E5650] opacity-75 dark:border-[#2D3832] dark:bg-[#232C27] dark:text-[#B2BCB5]"
+                                >
+                                  <span className="font-mono-num text-xs font-bold line-through">
+                                    {slot.start}
+                                  </span>
+                                  <span className="text-[10px] font-semibold">Terisi</span>
+                                </span>
+                              ) : (
+                                <button
+                                  key={slot.start}
+                                  type="button"
+                                  onClick={() =>
+                                    handleRequestBookFromPublic(court, boardDate, slot.start)
+                                  }
+                                  className="flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-[#C1DBC9] bg-[#E6F0EA] px-2 py-1.5 text-center text-[#14532D] transition hover:border-[#14532D] hover:bg-[#14532D] hover:text-white active:scale-[0.98] dark:border-[#1F7A44]/40 dark:bg-[#1F7A44]/15 dark:text-[#6EE7B7] dark:hover:bg-[#1F7A44] dark:hover:text-white"
+                                >
+                                  <span className="font-mono-num text-xs font-bold">{slot.start}</span>
+                                  <span className="text-[10px] font-semibold">
+                                    {formatRupiahCompact(slot.price)}
+                                  </span>
+                                </button>
+                              )
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPreviewDate(boardDate);
+                          setPreviewCourt(court);
+                        }}
+                        className="club-btn-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold"
+                      >
+                        <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                        Buka jadwal 7 hari {court.name}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* SECTION 3: Editorial Numbered Club Notes (No Copy-Paste Icon Boxes!) */}
+        <section className="border-t border-[#DED7CA] py-8 dark:border-[#2D3832] sm:py-12">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+            <div className="border-t-2 border-[#14532D] pt-3.5 dark:border-[#6EE7B7]">
+              <p className="font-mono-num text-xs font-bold text-[#B83B0B] dark:text-[#FB923C]">01</p>
+              <h3 className="font-display mt-1 text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Jadwal real-time anti-bentrok
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4E5650] dark:text-[#B2BCB5]">
+                Jam bermain yang sudah lewat otomatis terkunci, dan jadwal rutin member mingguan langsung dicatat agar tidak bentrok dengan pesanan baru.
+              </p>
+            </div>
+
+            <div className="border-t-2 border-[#DED7CA] pt-3.5 dark:border-[#2D3832]">
+              <p className="font-mono-num text-xs font-bold text-[#B83B0B] dark:text-[#FB923C]">02</p>
+              <h3 className="font-display mt-1 text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                QRIS dinamis pas sesuai tagihan
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4E5650] dark:text-[#B2BCB5]">
+                Nominal sewa lapangan dan tambahan kantin otomatis masuk ke kode QRIS toko, sehingga pelanggan cukup scan tanpa mengetik ulang jumlah bayar.
+              </p>
+            </div>
+
+            <div className="border-t-2 border-[#DED7CA] pt-3.5 dark:border-[#2D3832]">
+              <p className="font-mono-num text-xs font-bold text-[#B83B0B] dark:text-[#FB923C]">03</p>
+              <h3 className="font-display mt-1 text-base font-extrabold text-[#181C19] dark:text-[#F4F0E8]">
+                Timer lapangan &amp; laporan transparan
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4E5650] dark:text-[#B2BCB5]">
+                Kasir memantau waktu main tiap lapangan lengkap dengan alarm habis waktu, sementara Owner memantau laba-rugi, kinerja kasir, dan ekspor PDF/Excel.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Clean Grounded Footer with safe clearance for floating Support button */}
+      <footer className="border-t border-[#DED7CA] bg-[#FFFDF8] py-6 pb-20 dark:border-[#2D3832] dark:bg-[#19201C] sm:pb-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-xs text-[#4E5650] dark:text-[#B2BCB5] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="font-semibold text-[#181C19] dark:text-[#F4F0E8]">
+            {venue.name} · {venue.address}
+          </p>
+          <p className="font-medium">© 2026 by IbraDev · {venue.name}</p>
+        </div>
+      </footer>
+
+      {/* Modal Pratinjau Jadwal Lapangan 7 Hari Sebelum Login */}
       {previewCourt && (
         <ModalSheet
           open={Boolean(previewCourt)}
           onClose={() => setPreviewCourt(null)}
           title={`Jadwal ${previewCourt.name}`}
-          subtitle={`${previewCourt.surface} • Login atau daftar untuk memesan slot tersedia`}
+          subtitle={`${previewCourt.surface} · Masuk atau daftar untuk memesan jam tersedia`}
         >
           <div className="space-y-4">
-            {/* Banner Foto Lapangan */}
-            <div className="relative h-32 overflow-hidden rounded-2xl">
+            <div className="relative aspect-[16/8] overflow-hidden rounded-xl bg-[#141A17]">
               <img
                 src={getCourtImage(previewCourt)}
                 alt={previewCourt.name}
+                width={960}
+                height={480}
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
-              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white">
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-[#0B100D]/90 via-[#0B100D]/30 to-transparent"
+                aria-hidden="true"
+              />
+              <div className="absolute inset-x-3.5 bottom-3 flex items-end justify-between text-white">
                 <div>
-                  <p className="text-base font-extrabold">{previewCourt.name}</p>
-                  <p className="text-[11px] text-emerald-200">{previewCourt.surface}</p>
+                  <p className="font-display text-base font-extrabold">{previewCourt.name}</p>
+                  <p className="text-xs text-[#D7E2DA]">{previewCourt.surface}</p>
                 </div>
-                <div className="text-right text-[11px]">
+                <div className="text-right text-xs">
                   <p>Siang: {formatRupiah(previewCourt.regularPrice)}/j</p>
-                  <p className="font-bold text-emerald-300">
+                  <p className="font-bold text-[#FDBA74]">
                     Malam ({previewCourt.primeStartHour}:00+): {formatRupiah(previewCourt.primePrice)}/j
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Pilih Tanggal */}
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
               {previewDates.map((d) => {
                 const dt = parseDateStr(d);
@@ -700,27 +824,27 @@ export function LoginScreen() {
                     key={d}
                     type="button"
                     onClick={() => setPreviewDate(d)}
-                    className={`flex min-w-[52px] shrink-0 flex-col items-center rounded-xl py-1.5 text-xs transition ${
+                    aria-pressed={active}
+                    className={`flex min-h-[48px] min-w-[54px] shrink-0 flex-col items-center justify-center rounded-xl text-xs transition ${
                       active
-                        ? 'bg-emerald-600 font-extrabold text-white shadow'
-                        : 'bg-slate-100 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        ? 'bg-[#14532D] font-extrabold text-white dark:bg-[#1F7A44]'
+                        : 'bg-[#EDE7DC] font-semibold text-[#181C19] hover:bg-[#DED7CA] dark:bg-[#232C27] dark:text-[#F4F0E8]'
                     }`}
                   >
-                    <span className="text-[10px] opacity-80">
+                    <span className="text-[10px] opacity-85">
                       {d === today ? 'Hr Ini' : getDayShort(d)}
                     </span>
-                    <span className="text-sm font-extrabold">{dt.getDate()}</span>
+                    <span className="font-mono-num text-sm font-bold">{dt.getDate()}</span>
                   </button>
                 );
               })}
             </div>
 
-            <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <p className="text-xs font-bold text-[#4E5650] dark:text-[#B2BCB5]">
               {formatTanggalLengkap(previewDate)}
             </p>
 
-            {/* Daftar Slot Jam */}
-            <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+            <div className="divide-y divide-[#DED7CA] overflow-hidden rounded-xl border border-[#DED7CA] dark:divide-[#2D3832] dark:border-[#2D3832]">
               {previewHours.map((h) => {
                 const slotStart = `${String(h).padStart(2, '0')}:00`;
                 const slotEnd = `${String(h + 1).padStart(2, '0')}:00`;
@@ -738,15 +862,13 @@ export function LoginScreen() {
                   return (
                     <div
                       key={h}
-                      className="flex items-center justify-between bg-slate-100/80 px-3.5 py-2.5 opacity-55 dark:bg-slate-800/40"
+                      className="flex items-center justify-between bg-[#EDE7DC]/70 px-3.5 py-2.5 text-xs text-[#4E5650] opacity-70 dark:bg-[#232C27]/60 dark:text-[#B2BCB5]"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono-num w-12 text-xs font-bold text-slate-400">
-                          {slotStart}
-                        </span>
-                        <span className="text-xs font-medium text-slate-400">Waktu Lewat</span>
+                        <span className="font-mono-num w-12 font-bold">{slotStart}</span>
+                        <span>Waktu sudah lewat</span>
                       </div>
-                      <span className="rounded-lg bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-700 dark:text-slate-400">
+                      <span className="rounded-md bg-[#DED7CA] px-2 py-0.5 text-[11px] font-bold dark:bg-[#2D3832]">
                         Tutup
                       </span>
                     </div>
@@ -757,18 +879,18 @@ export function LoginScreen() {
                   return (
                     <div
                       key={h}
-                      className="flex items-center justify-between bg-rose-50/50 px-3.5 py-2.5 dark:bg-rose-500/5"
+                      className="flex items-center justify-between bg-[#FCE8E6]/50 px-3.5 py-2.5 text-xs dark:bg-[#9F1239]/10"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono-num w-12 text-xs font-bold text-slate-500">
+                        <span className="font-mono-num w-12 font-bold text-[#4E5650] dark:text-[#B2BCB5]">
                           {slotStart}
                         </span>
-                        <span className="flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400">
-                          <Lock className="h-3.5 w-3.5" />
-                          Sudah Dibooking
+                        <span className="flex items-center gap-1.5 font-semibold text-[#9F1239] dark:text-[#FDA4AF]">
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                          Sudah dibooking
                         </span>
                       </div>
-                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                      <span className="rounded-md bg-[#FCE8E6] px-2 py-0.5 text-[11px] font-bold text-[#9F1239] dark:bg-[#9F1239]/25 dark:text-[#FDA4AF]">
                         Terisi
                       </span>
                     </div>
@@ -776,24 +898,21 @@ export function LoginScreen() {
                 }
 
                 return (
-                  <div
-                    key={h}
-                    className="flex items-center justify-between px-3.5 py-2.5"
-                  >
+                  <div key={h} className="flex items-center justify-between bg-[#FFFDF8] px-3.5 py-2 dark:bg-[#19201C]">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono-num w-12 text-xs font-bold text-slate-700 dark:text-slate-200">
+                      <span className="font-mono-num w-12 text-xs font-bold text-[#181C19] dark:text-[#F4F0E8]">
                         {slotStart}
                       </span>
-                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                        Tersedia • {formatRupiah(price.total)}
+                      <span className="text-xs font-semibold text-[#14532D] dark:text-[#6EE7B7]">
+                        Tersedia · {formatRupiah(price.total)}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRequestBookFromPublic(previewCourt, previewDate, slotStart)}
-                      className="rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm active:scale-95"
+                      className="club-btn-accent min-h-[38px] rounded-lg px-3 text-xs font-bold"
                     >
-                      Login &amp; Pesan
+                      Masuk &amp; Pesan
                     </button>
                   </div>
                 );
