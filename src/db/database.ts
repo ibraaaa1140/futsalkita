@@ -204,4 +204,13 @@ export async function ensureInitialized(): Promise<void> {
 
     localStorage.setItem(PRODUCTION_CLEANUP_KEY, '1');
   }
+
+  // Perbarui tagline default lama agar bebas tanda baca em dash pada browser lama
+  const latestVenue = await db.venue.get('default');
+  if (
+    latestVenue &&
+    latestVenue.tagline === 'Arena Futsal Modern \u2014 Booking Lapangan & Pembayaran QRIS Otomatis'
+  ) {
+    await db.venue.put({ ...latestVenue, tagline: DEFAULT_VENUE.tagline });
+  }
 }
